@@ -9,6 +9,8 @@
  * Reads AIRTABLE_TOKEN and AIRTABLE_BASE_ID from `.env`. The token needs `schema.bases:read`.
  */
 
+import { env, argv, exit } from "node:process";
+
 interface Field {
   id: string;
   name: string;
@@ -30,10 +32,10 @@ interface Table {
   fields: Field[];
 }
 
-const { AIRTABLE_TOKEN, AIRTABLE_BASE_ID } = process.env;
+const { AIRTABLE_TOKEN, AIRTABLE_BASE_ID } = env;
 if (!AIRTABLE_TOKEN || !AIRTABLE_BASE_ID) {
   console.error("Set AIRTABLE_TOKEN and AIRTABLE_BASE_ID in .env first (see .env.example).");
-  process.exit(1);
+  exit(1);
 }
 
 const response = await fetch(`https://api.airtable.com/v0/meta/bases/${AIRTABLE_BASE_ID}/tables`, {
@@ -41,11 +43,11 @@ const response = await fetch(`https://api.airtable.com/v0/meta/bases/${AIRTABLE_
 });
 if (!response.ok) {
   console.error(`Airtable returned ${response.status}: ${await response.text()}`);
-  process.exit(1);
+  exit(1);
 }
 
 const { tables } = (await response.json()) as { tables: Table[] };
-const args = process.argv.slice(2);
+const args = argv.slice(2);
 const wanted = args.filter((arg) => !arg.startsWith("--"));
 const shown = wanted.length ? tables.filter((t) => wanted.includes(t.name)) : tables;
 

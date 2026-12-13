@@ -55,13 +55,13 @@ export const prerender = true;
 // ───────────────────────────────────────────────────────────────────────────
 const event = {
   // ▶ TODO: your city. Shown in the title, hero and browser tab.
-  city: "[Your City]",
+  city: "Chicago",
 
   // ▶ TODO: the date(s) of your event. Keep the format consistent with the main site.
-  date: "Jan 16th–17th, 2027",
+  date: "Jan 16th, 2027",
 
-  // ▶ TODO: the hours on the day, e.g. "10:00 AM – 6:00 PM".
-  time: "[Start time] – [End time]",
+  // ▶ TODO: the hours on the day, e.g. "8:00 AM – 8:00 PM".
+  time: "8:00 AM – 8:00 PM",
 
   // The sign-up link is shared across every event page — set once in
   // src/lib/site.ts (signupUrl), not here. Whether the buttons are live or
@@ -70,21 +70,21 @@ const event = {
 
   // ▶ TODO: the venue. Leave `mapsUrl` as a Google Maps link so "Get directions" works.
   venue: {
-    name: "[Venue name]",
-    address: "[Street address, City, Region]",
+    name: "Mox.E Coworking",
+    address: "1449 S Michigan Avenue, Chicago, IL",
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=REPLACE-ME",
   },
 
   // ▶ TODO: a one-line welcome for your city. Keep it warm and cosy.
   intro:
-    "Come build your first personal website with us in [Your City]! No coding experience needed — just bring a laptop and yourself.",
+    "Come build your first personal website with us in Chicago! No coding experience needed — just bring a laptop and yourself.",
 
   // ▶ TODO: your day's schedule. Add or remove rows freely.
   schedule: [
-    { time: "10:00 AM", activity: "Doors open, grab a snack and settle in" },
-    { time: "10:30 AM", activity: "Welcome + intro workshop: your first web page" },
-    { time: "12:30 PM", activity: "Lunch (on us!)" },
-    { time: "1:30 PM", activity: "Build time — make it yours, with mentors on hand" },
+    { time: "8:00 AM", activity: "Doors open, grab a snack and settle in" },
+    { time: "8:30 AM", activity: "Welcome + intro workshop: your first web page" },
+    { time: "11:35 PM", activity: "Lunch Subway" },
+    { time: "1:30 PM", activity: "Build time — make it yours" },
     { time: "4:30 PM", activity: "Show & tell: share what you made" },
     { time: "5:30 PM", activity: "Wrap up, prizes and goodbyes" },
   ],
@@ -97,7 +97,7 @@ const event = {
     {
       question: "Where exactly is it?",
       answer:
-        'At [Venue name] — <a href="#details">see the details above</a> for the full address and a map link.',
+        'At Mox.E Coworking — <a href="#details">see the details above</a> for the full address and a map link.',
     },
     {
       question: "How much does it cost?",
@@ -105,12 +105,12 @@ const event = {
     },
     {
       question: "What should I bring?",
-      answer: "A laptop, its charger, and yourself. We'll handle the rest.",
+      answer: "A laptop, its charger, water bottle, and yourself. We'll handle the rest.",
     },
     {
       question: "I have another question!",
       answer:
-        'Email us at <a href="mailto:[your-event-email]">[your-event-email]</a>, or ask in #cocoa on the <a href="https://hackclub.com/slack">Hack Club Slack</a>. More answers are on the <a href="https://cocoa.hackclub.com/#faq">main Cocoa FAQ</a>.',
+        'Email us at <a href="mailto:chicago@cocoa.hackclub.com">chicago@cocoa.hackclub.com</a>, or ask in #cocoa on the <a href="https://hackclub.com/slack">Hack Club Slack</a>. More answers are on the <a href="https://cocoa.hackclub.com/#faq">main Cocoa FAQ</a>.',
     },
   ],
 };
