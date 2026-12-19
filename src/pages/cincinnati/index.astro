@@ -54,36 +54,36 @@ export const prerender = true;
 // ───────────────────────────────────────────────────────────────────────────
 const event = {
   // ▶ TODO: your city. Shown in the title, hero and browser tab.
-  city: "[Your City]",
+  city: "Cincinnati",
 
   // ▶ TODO: the date(s) of your event. Keep the format consistent with the main site.
-  date: "Jan 16th–17th, 2027",
+  date: "Jan 16th, 2027",
 
   // ▶ TODO: the hours on the day, e.g. "10:00 AM – 6:00 PM".
-  time: "[Start time] – [End time]",
+  time: "9:00 AM – 5:00 PM",
 
   // The sign-up link is shared across every event page — set once in
   // src/lib/site.ts (signupUrl), not here.
 
   // ▶ TODO: the venue. Leave `mapsUrl` as a Google Maps link so "Get directions" works.
   venue: {
-    name: "[Venue name]",
-    address: "[Street address, City, Region]",
-    mapsUrl: "https://www.google.com/maps/search/?api=1&query=REPLACE-ME",
+    name: "Sinclair Community College Mason",
+    address: "5386 Courseview Dr, Mason, Ohio",
+    mapsUrl: "https://www.google.com/maps/dir//Sinclair+Community+College+Mason,+5386+Courseview+Dr,+Mason,+OH+45040/@39.2207432,-84.4726272,10603m/data=!3m1!1e3!4m8!4m7!1m0!1m5!1m1!1s0x8840580787b9e009:0xcc1382052d37a67c!2m2!1d-84.2688136!2d39.3535327?hl=en&entry=ttu&g_ep=EgoyMDI2MTIxNC4wIKXMDSoASAFQAw%3D%3D",
   },
 
   // ▶ TODO: a one-line welcome for your city. Keep it warm and cosy.
   intro:
-    "Come build your first personal website with us in [Your City]! No coding experience needed — just bring a laptop and yourself.",
+    "Come build your first personal website with us in Cincinncati! No coding experience needed — just bring a laptop and yourself.",
 
   // ▶ TODO: your day's schedule. Add or remove rows freely.
   schedule: [
-    { time: "10:00 AM", activity: "Doors open, grab a snack and settle in" },
-    { time: "10:30 AM", activity: "Welcome + intro workshop: your first web page" },
+    { time: "9AM", activity: "Doors open, grab a doughnut and settle in" },
+    { time: "9:30 AM", activity: "Welcome & intro workshop: your first web page" },
     { time: "12:30 PM", activity: "Lunch (on us!)" },
     { time: "1:30 PM", activity: "Build time — make it yours, with mentors on hand" },
-    { time: "4:30 PM", activity: "Show & tell: share what you made" },
-    { time: "5:30 PM", activity: "Wrap up, prizes and goodbyes" },
+    { time: "4:00 PM", activity: "Show & tell: share what you made with everybody" },
+    { time: "5:00 PM", activity: "Wrap up, prizes and goodbyes" },
   ],
 
   // ▶ TODO (optional): your sponsors. For each one, put their logo in this folder and
@@ -96,10 +96,16 @@ const event = {
   //   sponsor, and delete sponsor-logo.png from your folder.
   sponsors: [
     {
-      name: "Your sponsor's name",
-      logo: "./sponsor-logo.png",
-      alt: "Your sponsor's logo",
-      url: "https://example.com",
+      name: "Mason Sinclair College",
+      logo: "./sinclair.png",
+      alt: "Sinclair logo",
+      url: "https://www.sinclair.edu/",
+    },
+    {
+      name:"PCBWay",
+      logo: "./pcbway.png",
+      alt: "PCBWay logo",
+      url: "pcbway.com",
     },
   ],
 
@@ -110,7 +116,7 @@ const event = {
     {
       question: "Where exactly is it?",
       answer:
-        'At [Venue name] — <a href="#details">see the details above</a> for the full address and a map link.',
+        "At Sinclair Community College Mason, 5386 Courseview Dr, Mason, Ohio — <a href='#details'>see the details above</a> for a map link. It's in room 105A and 105B.",
     },
     {
       question: "How much does it cost?",
@@ -121,9 +127,13 @@ const event = {
       answer: "A laptop, its charger, and yourself. We'll handle the rest.",
     },
     {
+      question: "What school do I need to be from?",
+      answer: "Any school anywhere, just make sure you get here.",
+    },
+    {
       question: "I have another question!",
       answer:
-        'Email us at <a href="mailto:[your-event-email]">[your-event-email]</a>, or ask in #cocoa on the <a href="https://hackclub.com/slack">Hack Club Slack</a>. More answers are on the <a href="https://cocoa.hackclub.com/#faq">main Cocoa FAQ</a>.',
+        'Email us at <a href="mailto:[your-event-email]">cincinnati@cocoa.hackclub.com</a>, or ask in #cocoa on the <a href="https://hackclub.com/slack">Hack Club Slack</a>. More answers are on the <a href="https://cocoa.hackclub.com/#faq">main Cocoa FAQ</a>.',
     },
   ],
 };
@@ -210,7 +220,7 @@ const mapArrow = [cubic([6, 6], [10, 90], [180, 130], [292, 48]), polyline([264,
     {/* ───────────────────────── HERO ───────────────────────── */}
     <div class="mx-auto flex min-h-svh max-w-page flex-col gap-[6vh] px-gutter py-[4vh]">
       <header class="flex flex-col-reverse items-center gap-[3vh] lg:flex-row lg:items-start lg:justify-between">
-        <h1 class="w-4/5 max-w-sm lg:mt-[5vh] lg:w-[min(calc(31*var(--page-vw)),63vh)] lg:max-w-none">
+        <h1 class="w-full max-w-lg lg:-ml-[calc(3*var(--page-vw))] lg:mt-[5vh] lg:w-[min(calc(43*var(--page-vw)),87vh)] lg:max-w-none">
           {/* Logo links back to the main Cocoa site */}
           <a href="https://cocoa.hackclub.com">
             <Image src={logo} alt="Hack Club Cocoa" loading="eager" fetchpriority="high" class="h-auto w-full" />
