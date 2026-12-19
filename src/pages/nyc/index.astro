@@ -1,0 +1,670 @@
+---
+/*
+  ┌────────────────────────────────────────────────────────────────────────────────┐
+  │ COCOA EVENT PAGE TEMPLATE                                                      │
+  │                                                                                │
+  │ Copy this whole folder to make a page for your city's Cocoa event. Rename the  │
+  │ copy after your city, lowercase, keeping index.astro inside it, e.g.           │
+  │ src/pages/toronto/index.astro  →  cocoa.hackclub.com/toronto                   │
+  │                                                                                │
+  │ Keep it one folder deep: the imports below reach up two levels (../../), so a  │
+  │ file left at src/pages/toronto.astro won't resolve them.                       │
+  │                                                                                │
+  │                                                                                │
+  │ This folder itself renders at /template so you can preview the look. Delete it │
+  │ from your copy — it's only the starting point.                                 │
+  └────────────────────────────────────────────────────────────────────────────────┘
+*/
+
+import { Image } from "astro:assets";
+import Layout from "../../layouts/Layout.astro";
+import Card from "../../components/Card.astro";
+import Outline from "../../components/Outline.astro";
+import Footer from "../../components/Footer.astro";
+import SiteBackground from "../../components/SiteBackground.astro";
+import WobblyImage from "../../components/WobblyImage.astro";
+import DrawnArrow from "../../components/DrawnArrow.astro";
+import EventMap from "../../components/EventMap.astro";
+import SignupButton from "../../components/SignupButton.astro";
+import { cubic, polyline, wobblyLine, wobblyOutline } from "../../lib/wobble";
+// ▶ TODO (optional): logo.png in this folder is the standard Cocoa logo. Leave it as
+//   it is unless your event has its own version — if it does, overwrite logo.png,
+//   keeping it in your own folder. A transparent PNG, roughly 3:1, looks best.
+//   If your logo reads differently, update its alt text where it's used below.
+import logo from "./logo.png";
+
+// ▶ TODO: replace venue.jpg in this folder with a real photo of your venue (or one
+//   from https://photos.hackclub.com). Keep it in your own folder alongside this file
+//   — overwrite venue.jpg, or add your own and point the import below at it with a
+//   "./" path. Crop to 4:3 at ~1200px wide. Astro optimises it either way.
+//   See DESIGN.md → "The hand-drawn look" for photo sizing.
+import venuePhoto from "./venue.jpg";
+import codecraftersLogo from "./codecrafters.svg";
+
+// Past Hack Club events shown lower down — the same three as the main site. These are
+// shared across every city, so leave them as-is.
+import scrapyard from "../../assets/scrapyard.png";
+import daydream from "../../assets/daydream.jpg";
+import campfire from "../../assets/campfire.jpg";
+
+// Prerendered: a city page is static, so it's built once instead of on every request.
+export const prerender = true;
+
+// ───────────────────────────────────────────────────────────────────────────
+//  EDIT EVERYTHING BELOW.  This is your event's content; the page reads from it.
+// ───────────────────────────────────────────────────────────────────────────
+const event = {
+  // ▶ TODO: your city. Shown in the title, hero and browser tab.
+  city: "New York City",
+
+  // ▶ TODO: the date(s) of your event. Keep the format consistent with the main site.
+  date: "Jan 17th, 2027",
+
+  // The same day as YYYY-MM-DD, for the countdown on the arrival board. Keep it in step
+  // with `date` above.
+  day: "2027-01-17",
+
+  // ▶ TODO: the hours on the day, e.g. "10:00 AM – 6:00 PM".
+  time: "9:30 AM - 7:00 PM",
+
+  // The sign-up link is shared across every event page — set once in
+  // src/lib/site.ts (signupUrl), not here.
+
+  // ▶ TODO: the venue. Leave `mapsUrl` as a Google Maps link so "Get directions" works.
+  venue: {
+    name: "[Venue name]",
+    address: "[Street address, City, Region]",
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=REPLACE-ME",
+    // ▶ TODO: the subway lines that stop nearest the venue, e.g. ["A", "C", "E"]. They show
+    //   as route bullets in the "Where" card. Leave empty to show nothing.
+    trains: [] as string[],
+  },
+
+  // ▶ TODO: a one-line welcome for your city. Keep it warm and cosy.
+  intro:
+    "Come build your first personal website with us in Manhattan, NYC! No coding experience is needed (don't worry) just bring a laptop and yourself.",
+
+  // ▶ TODO: your day's schedule. Add or remove rows freely.
+  schedule: [
+    { time: "10:00 AM", activity: "Doors open, grab a snack and settle in" },
+    { time: "10:30 AM", activity: "Welcome + intro workshop: your first web page" },
+    { time: "12:30 PM", activity: "Lunch (on us!)" },
+    { time: "1:30 PM", activity: "Build time — make it yours, with mentors on hand" },
+    { time: "4:30 PM", activity: "Show & tell: share what you made" },
+    { time: "5:30 PM", activity: "Wrap up, prizes and goodbyes" },
+  ],
+
+  // ▶ TODO: your organizing team. Replace the names and roles, and add as many as you like.
+  //   `website` is each organizer's personal site: their name links to it. Leave it
+  //   empty for someone without one and their name simply isn't a link.
+  organizers: [
+    { name: "Kailey", role: "Lead Organizer", website: "https://yurt.com" },
+    { name: "Alex", role: "Organizer", website: "https://alexradu.co" },
+    { name: "Felesha", role: "Organizer", website: "https://feleshafish.github.io/cocoa-jumpstart/" },
+    { name: "Lauren", role: "Organizer", website: "https://laurenchen.net/" },
+    { name: "Adishree", role: "Organizer", website: "https://dasadishree.me/" },
+  ],
+
+  // ▶ TODO: your sponsors. Put each logo in this folder (a transparent PNG or SVG looks best),
+  //   import it at the top with a "./" path, and add a row here. While this list is empty
+  //   the section shows only the "Wanna sponsor us?" contact.
+  sponsors: [
+    { name: "CodeCrafters", href: "https://codecrafters.io", logo: codecraftersLogo },
+  ] as { name: string; href: string; logo: ImageMetadata }[],
+
+  // Where would-be sponsors get in touch. Shown in the sponsors section.
+  sponsorEmail: "nyc@cocoa.hackclub.com",
+
+  // ▶ TODO (optional): questions specific to YOUR event. General Cocoa questions are
+  //   already answered on the main site, which this links to. Answers are trusted HTML,
+  //   so you can include <a href="…">links</a>. Remove any you don't need.
+  faqs: [
+    // No venue yet: bring this back with the "Where" card below.
+    // {
+    //   question: "Where exactly is it?",
+    //   answer:
+    //     'At [Venue name] — <a href="#details">see the details above</a> for the full address and a map link.',
+    // },
+    {
+      question: "How much does it cost?",
+      answer: "Nothing! Cocoa is completely free, food and all.",
+    },
+    {
+      question: "What should I bring?",
+      answer: "A laptop, its charger, and yourself. We'll handle the rest.",
+    },
+    {
+      question: "I have another question!",
+      answer:
+        'Email us at <a href="mailto:[your-event-email]">[your-event-email]</a>, or ask in #cocoa on the <a href="https://hackclub.com/slack">Hack Club Slack</a>. More answers are on the <a href="https://cocoa.hackclub.com/#faq">main Cocoa FAQ</a>.',
+    },
+  ],
+};
+
+// Nav: local sections on this page, plus a link back to the main Cocoa site.
+const navLinks = [
+  { label: "About", href: "#about" },
+  { label: "Details", href: "#details" },
+  { label: "Schedule", href: "#schedule" },
+  { label: "FAQ", href: "#faq" },
+];
+
+// Past Hack Club events, same as the main site's "past events" row. Shared across every
+// city, so you don't normally touch this.
+const pastEvents = [
+  {
+    name: "Scrapyard",
+    href: "https://scrapyard.hackclub.com",
+    text: "Build wacky stuff, get wacky prizes! In-person hackathon in 70+ cities",
+    photo: scrapyard,
+    alt: "Teens laughing around a table of laptops and snacks at Scrapyard Busan",
+  },
+  {
+    name: "Daydream",
+    href: "https://daydream.hackclub.com",
+    text: "Student led game jams in 200 cities globally, from London to NYC to Sydney!",
+    photo: daydream,
+    alt: "A big group of grinning teens squeezed into a selfie, throwing peace signs, at Daydream Columbus",
+  },
+  {
+    name: "Campfire",
+    href: "https://campfire.hackclub.com",
+    text: "Our largest game yet! 10k teens, 1 weekend, making games at the same time!",
+    photo: campfire,
+    alt: "Teens holding up their new tote bags around a busy table of laptops at Campfire Belgrade",
+  },
+];
+
+// Hand-drawn arrow from the "find an event near you" label, which sits above the map, sweeping
+// right and then diving down into the map's top edge.
+const mapArrow = [cubic([30, 6], [30, 60], [150, 40], [200, 108]), polyline([197, 82], [200, 108], [176, 97])];
+
+// The schedule is drawn as a subway line: a hand-drawn round "station" per stop, and a length
+// of track between each pair. The track is stretched to the row's height, which only
+// lengthens its lumps: its thickness is untouched.
+const station = (seed: number) => wobblyOutline({ width: 120, height: 120, radius: 60, strokeWidth: 22, seed });
+const track = (seed: number) => wobblyLine(polyline([10, 0], [10, 100]), 11, seed);
+// Route bullets, the lettered circles on subway signs: one per letter, in the site's pastels
+const pastels = ["fill-pastel-blue-300", "fill-pastel-pink-300", "fill-pastel-yellow-300"];
+const routeBullets = (letters: string[], seed: number) =>
+  letters.map((letter, i) => ({ letter, fill: pastels[i % pastels.length], shape: station(seed + i).outer }));
+
+// Section headings are subway station signs: a dark board with route bullets beside the name.
+// Dark instead of a Card's brown on purpose, so they read as signs.
+const sign =
+  "relative isolate flex w-full max-w-2xl flex-wrap items-center justify-center gap-x-[1em] gap-y-[0.5em] px-[clamp(1rem,2cqw,2.5rem)] py-[clamp(1rem,2.2cqw,2.75rem)] text-white lg:max-w-none";
+const signOutline = "[rx:clamp(0.5rem,0.8cqw,1rem)] [stroke-width:clamp(5px,0.6cqw,10px)]";
+
+// The hanging edge of the deli awning over the details: `count` scallops, each 40 wide, as
+// alternating fills plus one hand-drawn line along the bottom. Phones get fewer, bigger ones.
+const valance = (count: number, seed: number) => ({
+  width: count * 40,
+  fills: Array.from({ length: count }, (_, i) => `M${i * 40} 0H${i * 40 + 40}V12A20 20 0 0 1 ${i * 40} 12Z`),
+  edge: wobblyLine(
+    Array.from({ length: count * 10 + 1 }, (_, k): [number, number] => {
+      const angle = (Math.PI * (k % 10)) / 10;
+      const x = Math.floor(k / 10) * 40;
+      return k === count * 10 ? [x, 12] : [x + 20 - 20 * Math.cos(angle), 12 + 20 * Math.sin(angle)];
+    }),
+    5,
+    seed,
+  ),
+});
+const valances = [
+  { ...valance(14, 775), class: "lg:hidden" },
+  { ...valance(30, 776), class: "hidden lg:block" },
+];
+
+// Seeds for this page's wobbly outlines/frames use the 700 block, so they stay unique.
+---
+
+<Layout title={`Cocoa ${event.city}`} description={`Build your first personal website at Cocoa ${event.city}, ${event.date}.`}>
+  <SiteBackground>
+    {/* ───────────────────────── HERO ───────────────────────── */}
+    <div class="mx-auto flex min-h-svh max-w-page flex-col gap-[6vh] px-gutter py-[4vh]">
+      <header class="flex flex-col-reverse items-center gap-[3vh] lg:flex-row lg:items-start lg:justify-between">
+        <h1 class="w-4/5 max-w-sm lg:mt-[5vh] lg:w-[min(calc(31*var(--page-vw)),63vh)] lg:max-w-none">
+          {/* Logo links back to the main Cocoa site */}
+          <a href="https://cocoa.hackclub.com">
+            <Image src={logo} alt="Hack Club Cocoa NYC" loading="eager" fetchpriority="high" class="h-auto w-full" />
+          </a>
+        </h1>
+
+        {/* The links sit centred on the painted cloud: from lg the list is exactly as wide as
+            the cloud and ends where it does (hence the negative margin, which cancels the
+            page gutter), and it drops to the cloud's middle. See --cloud-* in global.css. */}
+        <nav>
+          <ul class="mt-[var(--cloud-nav-offset)] flex flex-wrap justify-center gap-x-[1.25em] gap-y-2 font-display text-nav lg:-mr-[var(--cloud-outset)] lg:w-[var(--cloud-width)]">
+            {
+              navLinks.map(({ label, href }) => (
+                <li>
+                  <a href={href} class="transition-colors hover:text-chocolate-700">
+                    {label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </header>
+
+      <main class="flex flex-1 flex-col items-center gap-[6vh] text-center lg:flex-row lg:justify-between lg:text-left">
+        <section class="flex flex-col items-center gap-[4vh] lg:items-start">
+          <h2 class="max-w-[20ch] font-display text-hero leading-tight text-balance">
+            Build your first personal website in {event.city}!
+          </h2>
+
+          {/* The date as a pair of street-corner signs, brown like the ones in the city's
+              historic districts. Em sizes, because the hero isn't a container (no cqw). */}
+          <p class="flex flex-wrap items-center justify-center gap-[0.5em] text-hero-sub font-medium text-white lg:justify-start">
+            <span class="relative isolate -rotate-2 px-[0.8em] py-[0.3em]">
+              <Outline fill="fill-chocolate-500" class="[rx:0.25em] [stroke-width:0.18em]" />
+              Free!
+            </span>
+            <span class="relative isolate rotate-1 px-[0.8em] py-[0.3em]">
+              <Outline fill="fill-chocolate-500" class="[rx:0.25em] [stroke-width:0.18em]" />
+              {event.date}
+            </span>
+          </p>
+
+          {/* Signs up directly (or opens the "opening soon" popup), instead of scrolling down */}
+          <SignupButton label="Sign up for free!" class="text-cta font-semibold" />
+        </section>
+
+        <figure id="map" class="relative w-full max-w-md lg:w-[min(calc(40*var(--page-vw)),64vh)] lg:max-w-none lg:shrink-0">
+          {/* "Find an event near you!" label + a hand-drawn arrow diving into the map. It sits
+              above the map, in the open sky under the nav cloud, so the map itself can be big
+              enough to fill the hero's right side. Hidden below lg, like the site's other
+              arrows (see DESIGN.md). */}
+          <div class="absolute bottom-full left-[6%] mb-[1%] hidden w-[46%] text-chocolate-500 lg:block">
+            <p class="-rotate-[6deg] font-display text-[clamp(1rem,calc(1.5*var(--page-vw)),1.875rem)] leading-tight">
+              Find an event near you!
+            </p>
+            <DrawnArrow
+              lines={mapArrow}
+              strokeWidth={5}
+              seed={712}
+              width={220}
+              height={116}
+              class="mt-[0.2em] ml-[18%] w-[70%]"
+            />
+          </div>
+
+          {/* A map of every Cocoa event, so attendees can find the one nearest them.
+              Pins load from /api/map-pins.json, same as the main site. */}
+          <EventMap class="w-full" />
+        </figure>
+      </main>
+    </div>
+
+    {/* ───────────────────────── ABOUT ───────────────────────── */}
+    <section id="about" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <div class="mx-auto flex max-w-2xl flex-col items-center gap-[6vh] lg:max-w-none lg:flex-row lg:items-center lg:justify-center lg:gap-[4cqw]">
+        <div class="grid w-full gap-[6vh] lg:w-[88%] lg:grid-cols-2 lg:gap-[3.5cqw]">
+          <Card class="text-center" data-reveal>
+            <h2 class="mb-[0.75em] font-display text-card-title leading-tight">What's Cocoa?</h2>
+            <p class="text-card-body leading-snug">
+              Cocoa is a free, beginner-friendly website jam by Hack Club. In one very fun day you'll learn to build
+              and publish your very own personal website
+              with workshops, mentors, snacks and new friends!
+            </p>
+          </Card>
+
+          <Card class="text-center" data-reveal>
+            <h2 class="mb-[0.75em] font-display text-card-title leading-tight">Cocoa {event.city}</h2>
+            <p class="text-card-body leading-snug">{event.intro}</p>
+          </Card>
+        </div>
+
+        {/* ▶ TODO: swap for a photo that fits your city. */}
+        <!-- <WobblyImage
+          src={venuePhoto}
+          alt="Two teens leaning over a laptop together at a busy table of snacks and drinks, with more people working in the bright room behind them"
+          frameWidth={400}
+          radius={30}
+          strokeWidth={6}
+          seed={720}
+          class="w-full max-w-md lg:w-[39%] lg:max-w-none photo-tilt-right"
+          data-reveal
+        /> -->
+      </div>
+    </section>
+
+    {/* ───────────────────── DETAILS (when & where) ───────────────────── */}
+    <section id="details" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      {/* A corner-deli awning over the details: a band listing what's inside, and a scalloped
+          valance hanging from it (tucked behind the band's outline). */}
+      <div class="isolate mx-auto mb-[clamp(0.75rem,1.6cqw,2rem)] max-w-2xl lg:w-[88%] lg:max-w-none" data-reveal>
+        <p class="relative isolate px-[1em] pt-[0.45em] pb-[0.6em] text-center font-display text-card-title leading-tight text-chocolate-700">
+          <Outline fill="fill-pastel-yellow-300" class={signOutline} />
+          Workshops · Mentors · Snacks · Free!
+        </p>
+        {
+          valances.map(({ width, fills, edge, class: show }) => (
+            <svg viewBox={`0 -4 ${width} 44`} class:list={["relative -z-10 mx-auto -mt-[0.15em] h-auto w-[96%] overflow-visible", show]} aria-hidden="true">
+              {fills.map((d, i) => <path d={d} class={i % 2 ? "fill-white" : "fill-pastel-pink-300"} />)}
+              <path d={edge} class="fill-chocolate-700" />
+            </svg>
+          ))
+        }
+      </div>
+
+      {/* Two columns while the "Where" card is commented out: back to lg:grid-cols-3 with it */}
+      <div class="mx-auto grid max-w-2xl grid-cols-1 gap-[4vh] lg:max-w-none lg:w-[88%] lg:grid-cols-2 lg:gap-[3cqw]">
+        <Card class="text-center" data-reveal>
+          <h3 class="mb-[0.5em] font-display text-card-title leading-tight">When</h3>
+          <p class="text-card-body leading-snug">{event.date}</p>
+          <p class="mt-[0.3em] text-card-body leading-snug text-white/85">{event.time}</p>
+        </Card>
+
+        {/* No venue yet: uncomment once `event.venue` is filled in.
+        <Card class="text-center" data-reveal>
+          <h3 class="mb-[0.5em] font-display text-card-title leading-tight">Where</h3>
+          <p class="text-card-body leading-snug">{event.venue.name}</p>
+          <p class="mt-[0.3em] text-card-body leading-snug text-white/85">{event.venue.address}</p>
+          {
+            event.venue.trains.length > 0 && (
+              <p class="mt-[0.6em] flex flex-wrap items-center justify-center gap-[0.3em] text-card-body leading-none">
+                <span class="mr-[0.2em] leading-snug text-white/85">Nearest trains</span>
+                {routeBullets(event.venue.trains, 810).map(({ letter, fill, shape }) => (
+                  <span class="relative isolate grid size-[1.6em] place-items-center font-display text-chocolate-700">
+                    <svg viewBox="-16 -16 152 152" class="absolute inset-0 -z-10 size-full" aria-hidden="true">
+                      <path d={shape} class={fill} />
+                    </svg>
+                    <span class="-translate-y-[0.085em]">{letter}</span>
+                  </span>
+                ))}
+              </p>
+            )
+          }
+          <a
+            href={event.venue.mapsUrl}
+            target="_blank"
+            rel="noopener"
+            class="link mt-[0.6em] inline-block font-semibold text-white hover:text-pastel-blue-300"
+          >
+            Get directions →
+          </a>
+        </Card>
+        */}
+
+        <Card class="flex flex-col items-center justify-center text-center" data-reveal>
+          <h3 class="mb-[0.5em] font-display text-card-title leading-tight">Cost</h3>
+          <p class="text-card-body leading-snug">Free! Food, snacks and good vibes included.</p>
+        </Card>
+      </div>
+    </section>
+
+    {/* ───────────────────────── SCHEDULE ───────────────────────── */}
+    <section id="schedule" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <div class:list={[sign, "mx-auto lg:w-[60%]"]} data-reveal>
+        <Outline fill="fill-chocolate-700" class={signOutline} />
+        <div class="flex gap-[0.25em] font-display text-card-heading leading-none text-chocolate-700" aria-hidden="true">
+          {
+            routeBullets([..."COCOA"], 790).map(({ letter, fill, shape }) => (
+              <span class="relative isolate grid size-[1.5em] place-items-center">
+                <svg viewBox="-16 -16 152 152" class="absolute inset-0 -z-10 size-full">
+                  <path d={shape} class={fill} />
+                </svg>
+                <span class="-translate-y-[0.085em]">{letter}</span>
+              </span>
+            ))
+          }
+        </div>
+        {/* Lifted like the bullet letters: the display font sits 0.085em low in its line */}
+        <h2 class="-translate-y-[0.085em] font-display text-card-heading leading-tight">The plan for the day</h2>
+      </div>
+
+      <Card class="mx-auto mt-[6vh] max-w-2xl lg:mt-[4cqw] lg:w-[70%] lg:max-w-none" data-reveal>
+        <ol class="flex flex-col gap-[1.5em] py-[0.5em] text-card-body">
+          {
+            event.schedule.map(({ time, activity }, i) => (
+              <li class="relative pl-[3em]">
+                {/* Track down to the next stop's station (none after the last stop) */}
+                {i < event.schedule.length - 1 && (
+                  <svg
+                    viewBox="0 0 20 100"
+                    preserveAspectRatio="none"
+                    class="absolute top-[0.9em] left-[0.4em] h-[calc(100%+1.5em)] w-[1em] text-pastel-blue-300"
+                    aria-hidden="true"
+                  >
+                    <path d={track(771 + i)} fill="currentColor" />
+                  </svg>
+                )}
+                <svg viewBox="-16 -16 152 152" class="absolute top-0 left-0 size-[1.8em]" aria-hidden="true">
+                  <path d={station(781 + i).outer} class="fill-chocolate-700" />
+                  {/* The last stop is the terminal, so it's filled in */}
+                  <path d={station(781 + i).inner} class={i === event.schedule.length - 1 ? "fill-pastel-yellow-300" : "fill-white"} />
+                </svg>
+                <p class="font-display text-card-title leading-tight">{time}</p>
+                <p class="mt-[0.15em] leading-snug">{activity}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </Card>
+      {/* ▶ Note: times above are a suggested shape — edit `schedule` in the config block. */}
+    </section>
+
+    {/* ───────────────────────── ORGANIZERS ─────────────────────────
+        The `organizers` side by side, wrapping when they run out of room. Each name links to
+        that person's own website, with their role under it. */}
+    <section id="organizers" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <Card class="mx-auto max-w-2xl text-center lg:w-[70%] lg:max-w-none" data-reveal>
+        <h2 class="mb-[0.6em] font-display text-card-title leading-tight">Meet the organizers</h2>
+        <ul class="flex flex-wrap justify-center gap-x-[2.5em] gap-y-[0.8em] text-card-body leading-snug">
+          {
+            event.organizers.map(({ name, role, website }) => (
+              <li>
+                {website ? (
+                  <a href={website} target="_blank" rel="noopener" class="link font-semibold hover:text-pastel-blue-300 focus-visible:text-pastel-blue-300">
+                    {name}
+                  </a>
+                ) : (
+                  <span class="font-semibold">{name}</span>
+                )}
+                <span class="block text-white/85">{role}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </Card>
+    </section>
+
+    {/* ───────────────────────── SPONSORS ─────────────────────────
+        Each sponsor's logo on a white tile (logos are made for light backgrounds), with its
+        name under it, the whole thing linking to the sponsor's site. */}
+    <section id="sponsors" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <Card class="mx-auto max-w-2xl text-center lg:w-[70%] lg:max-w-none" data-reveal>
+        {
+          event.sponsors.length > 0 && (
+            <>
+            <h2 class="mb-[0.8em] font-display text-card-title leading-tight">Thanks to our sponsors</h2>
+            <ul class="flex flex-wrap justify-center gap-x-[2em] gap-y-[1.2em] text-card-body leading-snug">
+              {event.sponsors.map(({ name, href, logo: sponsorLogo }) => (
+                <li class="w-[clamp(8rem,14cqw,14rem)]">
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener"
+                    class="group flex flex-col items-center gap-[0.5em] font-semibold transition-[color,translate,rotate,scale] duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.02] hover:text-pastel-blue-300 focus-visible:text-pastel-blue-300 focus-visible:outline-none"
+                  >
+                    <span class="relative isolate grid aspect-[3/2] w-full place-items-center p-[1em]">
+                      <Outline fill="fill-white" class="[rx:clamp(0.75rem,1.2cqw,1.5rem)] [stroke-width:clamp(4px,0.4cqw,7px)]" />
+                      <Image src={sponsorLogo} alt="" width={400} class="size-full object-contain" />
+                    </span>
+                    <span class="group-hover:underline group-focus-visible:underline">{name}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            </>
+          )
+        }
+        {/* Always shown, so the section still asks for sponsors before there are any */}
+        <h2 class:list={["font-display text-card-title leading-tight", event.sponsors.length > 0 && "mt-[1.2em]"]}>Wanna sponsor us?</h2>
+        <p class="mt-[0.4em] text-card-body leading-snug">
+          Contact:{" "}
+          <a href={`mailto:${event.sponsorEmail}`} class="link font-semibold hover:text-pastel-blue-300 focus-visible:text-pastel-blue-300">{event.sponsorEmail}</a>
+        </p>
+      </Card>
+    </section>
+
+    {/* ───────────────────────── PAST EVENTS ─────────────────────────
+        The same three past events as the main Cocoa site, in the same card layout. */}
+    <section id="past-events" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      {/* The heading is long, so it wraps under its bullets and everything sits centred */}
+      <div class:list={[sign, "mx-auto lg:w-[70%]"]} data-reveal>
+        <Outline fill="fill-chocolate-700" class={signOutline} />
+        <div class="flex gap-[0.25em] font-display text-card-heading leading-none text-chocolate-700" aria-hidden="true">
+          {
+            routeBullets([..."HC"], 800).map(({ letter, fill, shape }) => (
+              <span class="relative isolate grid size-[1.5em] place-items-center">
+                <svg viewBox="-16 -16 152 152" class="absolute inset-0 -z-10 size-full">
+                  <path d={shape} class={fill} />
+                </svg>
+                <span class="-translate-y-[0.085em]">{letter}</span>
+              </span>
+            ))
+          }
+        </div>
+        <h2 class="text-center font-display text-card-heading leading-snug text-balance">
+          Hack Club has helped teens organize hundreds of events globally! Check out some past
+          events
+        </h2>
+      </div>
+
+      <ul class="mx-auto mt-[6vh] grid max-w-md grid-cols-1 gap-[4vh] md:max-w-none md:grid-cols-3 md:gap-[3.5cqw] lg:mt-[4cqw] lg:w-[88%]">
+        {
+          pastEvents.map(({ name, href, text, photo, alt }, i) => (
+            <li data-reveal>
+              <a
+                href={href}
+                class="block h-full rounded-[clamp(1rem,1.7cqw,2rem)] transition-transform duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.01] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-500"
+              >
+                <Card class="flex h-full flex-col items-center gap-[0.9em] text-center text-card-body">
+                  <h3 class="font-display text-card-heading leading-tight">{name}</h3>
+                  <WobblyImage
+                    src={photo}
+                    alt={alt}
+                    frameWidth={374}
+                    radius={30}
+                    strokeWidth={6}
+                    seed={745 + i}
+                    class="w-[85%]"
+                  />
+                  <p class="leading-snug">{text}</p>
+                </Card>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {/* ───────────────────────── FAQ ───────────────────────── */}
+    <section id="faq" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <div class:list={[sign, "mx-auto lg:w-[40%]"]} data-reveal>
+        <Outline fill="fill-chocolate-700" class={signOutline} />
+        <span class="relative isolate grid size-[1.5em] place-items-center font-display text-card-heading leading-none text-chocolate-700" aria-hidden="true">
+          <svg viewBox="-16 -16 152 152" class="absolute inset-0 -z-10 size-full">
+            <path d={station(805).outer} class="fill-pastel-pink-300" />
+          </svg>
+          <span class="-translate-y-[0.085em]">?</span>
+        </span>
+        <h2 class="-translate-y-[0.085em] font-display text-card-heading leading-tight">Questions?</h2>
+      </div>
+
+      {/* Collapse accordion — same pattern as the main site's FAQ. Sharing name="faq"
+          means opening one closes the others. The Outline sits outside the <details>. */}
+      <div class="mx-auto mt-[6vh] flex max-w-2xl flex-col gap-[clamp(1rem,2cqw,2rem)] lg:mt-[5cqw] lg:w-[70%] lg:max-w-none">
+        {
+          event.faqs.map(({ question, answer }) => (
+            <div class="relative isolate text-card-body text-white" data-reveal>
+              <Outline class="[rx:clamp(1rem,1.5cqw,1.75rem)] [stroke-width:clamp(5px,0.4cqw,8px)]" />
+              <details name="faq" class="group collapse rounded-[clamp(1rem,1.5cqw,1.75rem)]">
+                <summary class="collapse-title flex list-none items-center justify-between gap-[1em] px-[clamp(1rem,1.6cqw,2rem)] py-[clamp(0.75rem,1.5cqw,1.75rem)] leading-snug focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+                  <span class="font-semibold">{question}</span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="size-[1em] shrink-0 transition-transform duration-300 ease-bounce group-open:rotate-180"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 5H21L12 20Z" />
+                  </svg>
+                </summary>
+                <p
+                  class="collapse-content motion-safe:group-open:animate-answer-in px-[clamp(1rem,1.6cqw,2rem)] pb-[clamp(0.75rem,1.5cqw,1.75rem)] leading-snug [&_a]:link [&_a:hover]:text-pastel-blue-300"
+                  set:html={answer}
+                />
+              </details>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    {/* ───────────────────────── SIGN-UP CTA ───────────────────────── */}
+    <section id="signup" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      {/* A subway arrival board, like the countdown signs over the platforms, counting down
+          to the event. It shows the date until the script below swaps in the days left. */}
+      <div
+        class="relative isolate mx-auto mb-[clamp(1rem,2cqw,2rem)] flex max-w-2xl flex-wrap items-center justify-center gap-x-[1em] gap-y-[0.4em] px-[clamp(1rem,2cqw,2.5rem)] py-[clamp(0.75rem,1.6cqw,2rem)] font-display text-card-title leading-none text-pastel-yellow-300 sm:justify-between lg:max-w-3xl"
+        data-reveal
+      >
+        <Outline fill="fill-chocolate-700" class="[rx:clamp(0.5rem,0.8cqw,1rem)] [stroke-width:clamp(5px,0.6cqw,10px)]" />
+        <p class="flex items-center gap-[0.6em]">
+          <!-- <span class="relative isolate grid size-[1.5em] shrink-0 place-items-center text-chocolate-700" aria-hidden="true">
+            <svg viewBox="-16 -16 152 152" class="absolute inset-0 -z-10 size-full">
+              <path d={station(796).outer} class="fill-pastel-blue-300" />
+            </svg>
+            <span class="-translate-y-[0.085em]">C</span>
+          </span> -->
+          <span class="-translate-y-[0.085em]">Cocoa {event.city}</span>
+        </p>
+        <p class="-translate-y-[0.085em]" data-arrives={event.day}>{event.date}</p>
+      </div>
+
+      <Card class="mx-auto flex max-w-2xl flex-col items-center gap-[1em] text-center lg:max-w-3xl" data-reveal>
+        <h2 class="font-display text-card-heading leading-tight">Ready to build your own super cool website?</h2>
+        <p class="text-card-body leading-snug">Join us in {event.city} on {event.date}. It's free, and everyone is welcome (as long as you're 18 or under AND are not a robot)!</p>
+        <SignupButton label={`Sign up for Cocoa ${event.city}!`} class="mt-[0.5em] text-cta font-semibold" />
+      </Card>
+    </section>
+  </SiteBackground>
+
+  <script>
+    // Days left on the arrival board, counted in whole calendar days in New York so it
+    // ticks over at midnight there. Once the day has passed, the date is left showing.
+    const board = document.querySelector<HTMLElement>("[data-arrives]");
+    if (board) {
+      const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+      const days = Math.round((Date.parse(board.dataset.arrives!) - Date.parse(today)) / 86_400_000);
+      if (days > 1) board.textContent = `${days} days`;
+      else if (days === 1) board.textContent = "Tomorrow";
+      else if (days === 0) board.textContent = "Today!";
+    }
+  </script>
+
+
+  <Footer />
+</Layout>
+
+{/* Only this page: nav links glide to their section instead of jumping (unless the device asks
+    for less motion), and the page doesn't rubber-band past its top and bottom. */}
+<style is:global>
+  html,
+  body {
+    overscroll-behavior: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+</style>

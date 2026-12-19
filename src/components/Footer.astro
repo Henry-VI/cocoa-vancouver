@@ -3,6 +3,7 @@ import { Image } from "astro:assets";
 import Card from "./Card.astro";
 import { polyline, wobblyEdge, wobblyLine } from "../lib/wobble";
 import logo from "../assets/cocoa_logo_1.png";
+import { site } from "../lib/site";
 
 const linkGroups = [
   {
@@ -30,6 +31,12 @@ const linkGroups = [
       { label: "#cocoa on Slack", href: "https://hackclub.com/slack" },
     ],
   },
+];
+
+// Hack Club's site-wide policies, in the bottom row on every page
+const legalLinks = [
+  { label: "Privacy & terms", href: "https://hackclub.com/privacy-and-terms" },
+  { label: "Fulfillment bounty", href: "https://forms.hackclub.com/bounty" },
 ];
 
 // Stretched to the footer's width, so these are drawn wide and short
@@ -66,7 +73,7 @@ const creditLink =
       </div>
 
       <div class="flex shrink-0 flex-wrap justify-center gap-[0.6em] text-cta font-semibold">
-        <a href="/#email" class="btn btn-primary">Apply to host!</a>
+        <a href={site.signupUrl} target="_blank" rel="noopener" class="btn btn-primary">Sign up!</a>
         <a
           href="/#faq"
           class="btn btn-outline border-white text-white hover:border-white hover:bg-white hover:text-chocolate-700"
@@ -126,7 +133,20 @@ const creditLink =
       <p>
         © {year} Hack Club. Made with love by <a href="https://github.com/pixelglide" class={creditLink}>David</a> and <a href="https://www.instagram.com/renaik08/githu" class={creditLink}>Ren</a>
       </p>
-      <a href="#" class="font-semibold transition-colors hover:text-pastel-blue-300">Back to top ↑</a>
+      <ul class="flex flex-wrap items-center justify-center gap-x-[1.5em] gap-y-2 font-semibold">
+        {
+          legalLinks.map(({ label, href }) => (
+            <li>
+              <a href={href} class="transition-colors hover:text-pastel-blue-300 focus-visible:text-pastel-blue-300">
+                {label}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href="#" class="transition-colors hover:text-pastel-blue-300 focus-visible:text-pastel-blue-300">Back to top ↑</a>
+        </li>
+      </ul>
     </div>
   </div>
 </footer>

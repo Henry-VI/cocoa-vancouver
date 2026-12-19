@@ -32,7 +32,7 @@ Organizing a Cocoa? Follow the steps below to copy the template and setup your c
 
 2. **Fill in the `event` block** at the top of your new `index.astro`. Everything you need to
    change is marked `▶ TODO`: your city, the date and times, the venue and its Google Maps link,
-   a one-line welcome, your schedule, and any FAQs specific to your event.
+   a one-line welcome, your schedule, your sponsors, and any FAQs specific to your event.
 
    Here's a snippet of some of the many options you can change:
    ```
@@ -73,9 +73,39 @@ Organizing a Cocoa? Follow the steps below to copy the template and setup your c
    overwrite `logo.png` the same way you did the photo (transparent png), and
    update the logo's alt text in `index.astro` if your version reads differently.
 
-5. **Have a look.** Run `npm run dev` and open `http://localhost:4321/toronto`.
+5. **Add your sponsors (optional).** If your event has sponsors, show them off in the
+   "Thanks to our sponsors!" section. Put each sponsor's logo in your folder, then add a line for
+   each one to the `sponsors` list in the `event` block:
 
-6. **Open a pull request.** Someone will review it and get it live.
+   ```js
+   sponsors: [
+     { name: "Acme Corp", logo: "./acme.png", alt: "Acme Corp", url: "https://acme.com" },
+     { name: "Main Street Bakery", logo: "./bakery.svg", alt: "Main Street Bakery", url: "https://mainstreetbakery.com" },
+   ],
+   ```
+
+   - **`name`** is the sponsor's name, shown under their logo. Leave it as `""` to show just
+     the logo (handy when the logo already spells out the name).
+   - **`logo`** is the path to the image in your folder, starting with `./`. PNG, JPG, WebP,
+     AVIF and SVG all work. Go for a logo with a **transparent background**: logos sit on a
+     light blue tile, so a white background shows up as a white box.
+   - **`alt`** is the sponsor's name, so people using screen readers know who it is.
+   - **`url`** is the sponsor's website. Clicking the logo opens it in a new tab. Leave it as
+     `""` if they don't have one, and the logo and name just won't be a link.
+
+   Add as many as you like: the logos shrink to fit the more there are. One sponsor gets one
+   big tile, five or more wrap into rows of smaller ones.
+
+   Your folder comes with a placeholder: an entry called "Your sponsor's name" using
+   `sponsor-logo.png`. Replace it with your real sponsors and delete the file. **No sponsors?** Empty the list (`sponsors: []`) and
+   the whole section disappears from your page.
+
+   If a logo path is wrong, the build stops and tells you which logo it couldn't find. Check
+   the file is in your folder and the name matches exactly, including the extension.
+
+6. **Have a look.** Run `npm run dev` and open `http://localhost:4321/toronto`.
+
+7. **Open a pull request.** Someone will review it and get it live.
 
 One thing not to change: the sign-up link is shared across every event page and set once in
 `src/lib/site.ts`, so leave it out of your copy.

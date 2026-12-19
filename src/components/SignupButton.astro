@@ -1,17 +1,10 @@
 ---
 /*
-  The Cocoa sign-up call to action. Reads the global sign-up link from
-  src/lib/site.ts and the `signupsOpen` switch from src/lib/flags.ts, so every
-  button stays in step: change the link or flip the switch in one place.
-
-  - Sign-ups open  → a link to the sign-up form.
-  - Sign-ups closed → a greyed-out button that opens the "opening soon" popup.
-
-  Pair it with a single <SignupSoonModal /> somewhere on the page (it holds the
-  popup the greyed button opens).
+  The Cocoa sign-up call to action: a link to the sign-up form. Reads the
+  global sign-up link from src/lib/site.ts, so every button stays in step:
+  change the link in one place.
 */
 import { site } from "../lib/site";
-import { flags } from "../lib/flags";
 
 interface Props {
   /** The button text, e.g. "Sign up for Cocoa Toronto!" */
@@ -23,25 +16,6 @@ interface Props {
 const { label, class: className = "" } = Astro.props;
 ---
 
-{
-  flags.signupsOpen ? (
-    <a
-      href={site.signupUrl}
-      target="_blank"
-      rel="noopener"
-      class:list={["btn btn-primary", className]}
-    >
-      {label}
-    </a>
-  ) : (
-    /* Greyed, but still clickable, so the popup can explain why. */
-    <button
-      type="button"
-      onclick="document.getElementById('signup-soon').showModal()"
-      aria-haspopup="dialog"
-      class:list={["btn btn-primary opacity-60 saturate-50", className]}
-    >
-      {label}
-    </button>
-  )
-}
+<a href={site.signupUrl} target="_blank" rel="noopener" class:list={["btn btn-primary", className]}>
+  {label}
+</a>

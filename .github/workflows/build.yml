@@ -1,0 +1,36 @@
+# Builds the site on every pull request and every push to main, the same way the deploy does
+# (npm ci, then npm run build), so a page that doesn't compile is caught before it's merged.
+# Free: the repo is public, and public repos get unlimited minutes on GitHub's standard runners.
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A new push to the same pull request cancels the build still running for the old one
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+# The build only reads the code; it can't push, comment or touch anything else
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      # Node 24 from .nvmrc, like the Dockerfile
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # No Airtable keys needed: without them the site builds normally and the map has no pins
+      - run: npm run build

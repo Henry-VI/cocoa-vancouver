@@ -8,8 +8,8 @@
 export const site = {
   /**
    * The sign-up link every Cocoa event page points at. One place to change it
-   * for all pages at once. Whether the buttons are live or greyed out is a
-   * separate switch — see `signupsOpen` in ./flags.ts.
+   * for all pages at once: the homepage's email form, the footer and every
+   * event page's sign-up button.
    */
   signupUrl: "https://forms.hackclub.com/sign-up-for-cocoa",
 };

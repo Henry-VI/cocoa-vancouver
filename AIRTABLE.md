@@ -1,8 +1,8 @@
 # Cocoa Airtable schema
 
 The website reads one Airtable base: the **sanitized map base**. Its single `Sanitized` table
-holds nothing but the public city names of approved events, which the homepage map turns into
-pins. It carries no personal data, so a bug on the public server can't leak any.
+holds nothing but the public city names of approved events and links to their event pages, which
+the event map turns into pins with popups. It carries no personal data, so a bug on the public server can't leak any.
 
 Cocoa's main base, **YSWS - Cocoa**, holds applicants' and organizers' personal details. **The
 website never reads it.** Its schema is documented with the organizer platform, in that
@@ -32,8 +32,9 @@ The website reads the sanitized map base only, and only for the homepage map.
 - `src/lib/airtable.ts` is a small, read-only REST client. It spaces requests to stay under
   Airtable's 5 requests a second, gives up on a request that hangs for 10 seconds, retries server
   errors, and (for the public map path) fails fast on a 429 rather than blocking 30 seconds.
-- `src/lib/places.ts` reads the `City` field of the `Sanitized` table and keeps the list for 60
-  seconds, serving the last good list if a refresh fails.
+- `src/lib/places.ts` reads the `City` and `Event Page URL` fields of the `Sanitized` table and
+  keeps the list for 60 seconds, serving the last good list if a refresh fails. A URL that isn't
+  `http(s)` is dropped, so it can never become a link on the map.
 - `src/lib/geocode.ts` turns each city into coordinates with OpenStreetMap's Nominatim, after
   checking it looks like a place name, and only the name is sent.
 - Credentials come from `AIRTABLE_TOKEN` and `AIRTABLE_BASE_ID` (see `.env.example`), declared
@@ -41,17 +42,19 @@ The website reads the sanitized map base only, and only for the homepage map.
 
 ## The sanitized map base
 
-A separate base whose only job is to feed the homepage map without exposing any personal data. An
-Airtable sync copies approved events' city names into it from the main base; set up and change
+A separate base whose only job is to feed the event map without exposing any personal data. An
+Airtable sync copies approved events' city names and event page links into it from the main base; set up and change
 the sync in Airtable, not here.
 
 | Table | Field | Type | Notes |
 | --- | --- | --- | --- |
-| Sanitized | City | Single line text | Primary field. One row per approved event, e.g. "Toronto". The only field the base holds |
+| Sanitized | City | Single line text | Primary field. One row per approved event, e.g. "Toronto". Shown on the map as "Cocoa Toronto" |
+| Sanitized | Event Page URL | URL | The event's page, e.g. `https://cocoa.hackclub.com/toronto`. Optional: a pin without one shows just the name |
 
 - The city is the applicant's own free-text answer, which is why `src/lib/geocode.ts` checks it
   looks like a place name before sending it anywhere, and why `/api/map-pins.json` rounds each
-  pin to about 10 km.
+  pin to about 10 km. Only cities that pass that check get a pin, so only those names are ever
+  sent to visitors.
 - Only applications that have been approved sync across.
 
 The site's token needs `data.records:read` on this base (and `schema.bases:read` for

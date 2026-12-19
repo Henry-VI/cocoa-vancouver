@@ -26,7 +26,6 @@ import WobblyImage from "../../components/WobblyImage.astro";
 import DrawnArrow from "../../components/DrawnArrow.astro";
 import EventMap from "../../components/EventMap.astro";
 import SignupButton from "../../components/SignupButton.astro";
-import SignupSoonModal from "../../components/SignupSoonModal.astro";
 import { cubic, polyline } from "../../lib/wobble";
 // ▶ TODO (optional): logo.png in this folder is the standard Cocoa logo. Leave it as
 //   it is unless your event has its own version — if it does, overwrite logo.png,
@@ -64,9 +63,7 @@ const event = {
   time: "8:00 AM – 8:00 PM",
 
   // The sign-up link is shared across every event page — set once in
-  // src/lib/site.ts (signupUrl), not here. Whether the buttons are live or
-  // greyed out with an "opening soon" popup is the signupsOpen switch in
-  // src/lib/flags.ts.
+  // src/lib/site.ts (signupUrl), not here.
 
   // ▶ TODO: the venue. Leave `mapsUrl` as a Google Maps link so "Get directions" works.
   venue: {
@@ -90,7 +87,23 @@ const event = {
     { time: "7:30 PM", activity: "Wrap up, prizes and goodbyes" },
   ],
 
-  // ▶ TODO: your organizing team. Replace photos/names/roles. Add as many as you like.
+  // ▶ TODO (optional): your sponsors. For each one, put their logo in this folder and
+  //   fill in their name (shown under the logo; leave it "" to show just the logo),
+  //   the logo's path ("./acme.png"), alt text that names the sponsor, and a link to
+  //   their website. A logo with a transparent background looks best (they sit on
+  //   light blue), and PNG, JPG, WebP, AVIF and SVG all work. Add as many as you like: the logos get
+  //   smaller the more there are. With no sponsors (an empty list, or no logo
+  //   paths), the section doesn't appear. Below is a placeholder: swap it for a real
+  //   sponsor, and delete sponsor-logo.png from your folder.
+  sponsors: [
+    {
+      name: "Your sponsor's name",
+      logo: "./sponsor-logo.png",
+      alt: "Your sponsor's logo",
+      url: "https://example.com",
+    },
+  ],
+
   // ▶ TODO (optional): questions specific to YOUR event. General Cocoa questions are
   //   already answered on the main site, which this links to. Answers are trusted HTML,
   //   so you can include <a href="…">links</a>. Remove any you don't need.
@@ -115,6 +128,40 @@ const event = {
     },
   ],
 };
+
+// Every image in this folder, so a sponsor's `logo` can be a plain path string and still
+// go through Astro's image optimisation. (Astro can't import a path held in a variable.)
+const folderImages = import.meta.glob<ImageMetadata>("./**/*.{png,jpg,jpeg,webp,avif,svg}", {
+  eager: true,
+  import: "default",
+});
+
+// Sponsors with a logo, in the order they're listed. A full https:// URL is shown as it
+// is; anything else must be an image in this folder, or the build stops and says which.
+const sponsors = event.sponsors
+  .filter(({ logo }) => logo?.trim())
+  .map(({ name, logo, alt, url }) => {
+    const path = logo.trim();
+    if (/^https?:\/\//.test(path)) return { name, src: path, alt, url };
+    const key = path.startsWith("./") ? path : `./${path}`;
+    const src = folderImages[key];
+    if (!src) {
+      throw new Error(
+        `Sponsor logo "${logo}" isn't in this event's folder. Put the image next to index.astro and write its path like "./logo-name.png".`,
+      );
+    }
+    return { name, src, alt, url };
+  });
+
+// Fewer sponsors get bigger logos: one stands alone, five or more wrap in smaller rows.
+const sponsorWidth =
+  sponsors.length === 1
+    ? "w-full max-w-sm lg:w-[30cqw] lg:max-w-none"
+    : sponsors.length === 2
+      ? "w-[calc(50%-0.5*var(--sponsor-gap))] lg:w-[25cqw]"
+      : sponsors.length <= 4
+        ? `w-[calc(50%-0.5*var(--sponsor-gap))] ${sponsors.length === 3 ? "lg:w-[21cqw]" : "lg:w-[17cqw]"}`
+        : "w-[calc(50%-0.5*var(--sponsor-gap))] md:w-[calc(33.333%-0.667*var(--sponsor-gap))] lg:w-[14cqw]";
 
 // Nav: local sections on this page, plus a link back to the main Cocoa site.
 const navLinks = [
@@ -212,7 +259,7 @@ const mapArrow = [cubic([6, 6], [10, 90], [180, 130], [292, 48]), polyline([264,
             <span>{event.city}</span>
           </p>
 
-          <a href="#signup" class="btn btn-primary text-cta font-semibold">Sign up for free!</a>
+          <SignupButton label="Sign up for free!" class="text-cta font-semibold" />
         </section>
 
         <figure id="map" class="relative w-full max-w-md lg:w-[min(calc(27*var(--page-vw)),55vh)] lg:max-w-none lg:shrink-0">
@@ -301,6 +348,59 @@ const mapArrow = [cubic([6, 6], [10, 90], [180, 130], [292, 48]), polyline([264,
         </Card>
       </div>
     </section>
+
+    {/* ───────────────────────── SPONSORS ─────────────────────────
+        Only shown when `sponsors` has at least one logo. Each logo sits on a light blue tile,
+        since sponsors' logos come in every colour and wouldn't all read on brown. */}
+    {
+      sponsors.length > 0 && (
+        <section id="sponsors" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+          <Card class="mx-auto w-full max-w-2xl text-center lg:w-[46%] lg:max-w-none" data-reveal>
+            <h2 class="font-display text-card-heading leading-tight">
+              {sponsors.length === 1 ? "Thanks to our sponsor!" : "Thanks to our sponsors!"}
+            </h2>
+          </Card>
+
+          <ul class="mx-auto mt-[6vh] flex max-w-2xl flex-wrap justify-center gap-(--sponsor-gap) [--sponsor-gap:clamp(1rem,2.5cqw,2.5rem)] lg:mt-[4cqw] lg:max-w-none lg:w-[88%]">
+            {sponsors.map(({ name, src, alt, url }) => {
+              // The logo on its tile, with the sponsor's name underneath when there is one.
+              const tile = (
+                <>
+                  <span class="relative isolate block aspect-[2/1] w-full p-[clamp(0.75rem,1.5cqw,1.75rem)]">
+                    <Outline fill="fill-pastel-blue-300" class="[rx:clamp(1rem,1.5cqw,1.75rem)] [stroke-width:clamp(5px,0.4cqw,8px)]" />
+                    {typeof src === "string" ? (
+                      <img src={src} alt={alt} loading="lazy" decoding="async" class="size-full object-contain" />
+                    ) : (
+                      <Image src={src} alt={alt} width={Math.min(640, src.width)} class="size-full object-contain" />
+                    )}
+                  </span>
+                  {name?.trim() && (
+                    <span class="font-semibold text-card-body leading-snug text-chocolate-700">{name}</span>
+                  )}
+                </>
+              );
+              const tileClass = "flex flex-col items-center gap-[0.5em] text-center";
+              return (
+                <li class={sponsorWidth} data-reveal>
+                  {url ? (
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noopener"
+                      class={`${tileClass} rounded-[clamp(1rem,1.5cqw,1.75rem)] transition-transform duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.02] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-500`}
+                    >
+                      {tile}
+                    </a>
+                  ) : (
+                    <div class={tileClass}>{tile}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )
+    }
 
     {/* ───────────────────────── SCHEDULE ───────────────────────── */}
     <section id="schedule" class="@container mx-auto max-w-page px-gutter py-[6vh]">
@@ -421,8 +521,6 @@ const mapArrow = [cubic([6, 6], [10, 90], [180, 130], [292, 48]), polyline([264,
     </section>
   </SiteBackground>
 
-  {/* The "signups opening soon" popup the greyed sign-up button opens (renders nothing once sign-ups are open) */}
-  <SignupSoonModal />
 
   <Footer />
 </Layout>

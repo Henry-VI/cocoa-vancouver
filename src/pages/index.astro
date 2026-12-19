@@ -8,6 +8,7 @@ import SiteBackground from "../components/SiteBackground.astro";
 import WobblyImage from "../components/WobblyImage.astro";
 import DrawnArrow from "../components/DrawnArrow.astro";
 import { cubic, polyline } from "../lib/wobble";
+import { site } from "../lib/site";
 import EventMap from "../components/EventMap.astro";
 import logo from "../assets/cocoa_logo_1.png";
 // Photos from photos.hackclub.com, cropped to 4:3 (events to their cards' shape)
@@ -21,6 +22,7 @@ import photoBuildingGroup from "../assets/photo-building-group.jpg";
 import scrapyard from "../assets/scrapyard.png";
 import daydream from "../assets/daydream.jpg";
 import campfire from "../assets/campfire.jpg";
+import haven from "../assets/haven.jpg";
 import SiteWindow from "../components/SiteWindow.astro";
 // Personal websites by Hack Clubbers, screenshotted and centred at 16:10
 import orpheusSticker from "../assets/new_assets/orpheus-sticker.png";
@@ -41,7 +43,7 @@ const eventsArrow = [cubic([315, 50], [260, -5], [60, -10], [30, 170]), polyline
 
 const navLinks = [
   { label: "About", href: "#about" },
-  { label: "Host an event", href: "#host" },
+  { label: "Sign up", href: "#email" },
   { label: "FAQ", href: "#faq" },
 ];
 
@@ -146,7 +148,7 @@ const faqColumns = [
     {
       question: "Can I organise a Cocoa event?",
       answer:
-        "Anyone in the US and Canada can apply to organize a Cocoa event! Events and their point of contact will be handpicked from the pool of applications, with priority given to teams with past experience running events or building personal websites.<br /><br />Never ran an event before? We’re looking for enthusiasm above all else, so please still apply!",
+        "Sadly org applications are closed but you can find an event near you! Anyone in the US and Canada can apply to organize a Cocoa event! Events and their point of contact will be handpicked from the pool of applications, with priority given to teams with past experience running events or building personal websites.<br /><br />Never ran an event before? We’re looking for enthusiasm above all else, so please still apply!",
     },
     {
       question: "Why should I organize an event?",
@@ -161,7 +163,7 @@ const faqColumns = [
     {
       question: "Can I earn volunteering hours?",
       answer:
-        "Many schools across the country accept the hours spent organizing events as community service! We’re happy to provide documentation if your school needs it!",
+        "Short answer: Yes! Many schools across the country accept the hours spent organizing events as community service! We’re happy to provide documentation if your school needs it!",
     },
     {
       question: "Can I join an existing organizing team?",
@@ -200,7 +202,7 @@ const sites = [
     href: "https://partavocado.cc/",
     address: "partavocado.cc",
     screenshot: sitePartavocado,
-    alt: "partavocado’s website: “james lin/” in monospace on charcoal, with a file-tree menu of about, projects, posts, papers and resume",
+    alt: "partavocado’s website: a monospace card reading “james lin/” with a file-tree menu of about, projects, posts, papers and resume, over a dithered photo of a rocky turquoise cove",
     fill: "fill-pastel-pink-300",
   },
   {
@@ -235,6 +237,13 @@ const events = [
     text: "Our largest game yet! 10k teens, 1 weekend, making games at the same time!",
     photo: campfire,
     alt: "Teens holding up their new tote bags around a busy table of laptops at Campfire Belgrade",
+  },
+  {
+    name: "Haven",
+    href: "https://haven.hackclub.com",
+    text: "Global game jam with over 200 cities, with thousands of teens making games!",
+    photo: haven,
+    alt: "A crowded room of teens coding on laptops around tables of snacks and water bottles",
   },
 ];
 ---
@@ -299,10 +308,10 @@ const events = [
             <span>US and Canada</span>
           </p>
 
-          {/* Hands the email to the host application, prefilled as ?email=… */}
+          {/* Hands the email to the sign-up form (src/lib/site.ts), prefilled as ?email=… */}
           <form
             method="get"
-            action="https://forms.hackclub.com/run-a-cocoa"
+            action={site.signupUrl}
             class="relative isolate flex w-full max-w-[24em] items-center gap-2 p-[0.45em] pl-[1.1em] text-cta font-semibold"
           >
             {/* rx matches half the form's height, giving a pill shape */}
@@ -320,7 +329,7 @@ const events = [
               type="submit"
               class="btn btn-primary shrink-0 px-[0.75em] py-[0.3em]"
             >
-              Apply to host!
+              Sign up!
             </button>
           </form>
         </section>
@@ -509,7 +518,7 @@ const events = [
       </div>
 
       <ul
-        class="mx-auto mt-[6vh] grid max-w-md grid-cols-1 gap-[4vh] md:max-w-none md:grid-cols-3 md:gap-[3.5cqw] lg:mt-[4cqw] lg:w-[88%]"
+        class="mx-auto mt-[6vh] grid max-w-md grid-cols-1 gap-[4vh] md:max-w-none md:grid-cols-2 md:gap-[3.5cqw] lg:mt-[4cqw] lg:w-[88%] xl:grid-cols-4"
       >
         {
           events.map(({ name, href, text, photo, alt }, i) => (

@@ -7,28 +7,71 @@ const { class: className } = Astro.props;
 ---
 
 {/*
-  A Leaflet map of every approved Cocoa event, with pins from /api/map-pins.json.
-  The hand-drawn frame is drawn by the script below: the map is clipped to the frame's inner
+  A Leaflet map of every approved Cocoa event, with pins from /api/map-pins.json. Clicking a pin
+  pops up its event's name and a link to its page; clicking anywhere else on the map (or the
+  expand button) opens a bigger copy of it in a modal.
+  Each hand-drawn frame is drawn by the script below: the map is clipped to the frame's inner
   edge, and the frame sits on top of it.
 */}
-<div
-  data-event-map
-  class:list={["relative isolate aspect-3/2 text-chocolate-700", className]}
->
-  <div data-map class="absolute inset-0 overflow-hidden rounded-[28px] bg-pastel-blue-300"></div>
-  <svg
-    data-frame
-    aria-hidden="true"
-    class="pointer-events-none absolute inset-0 z-1100 size-full overflow-visible"
+<div data-event-map class:list={["relative isolate aspect-3/2 text-chocolate-700", className]}>
+  <div data-map-frame class="absolute inset-0">
+    <div data-map class="absolute inset-0 overflow-hidden rounded-[28px] bg-pastel-blue-300"></div>
+    <svg aria-hidden="true" class="pointer-events-none absolute inset-0 z-1100 size-full overflow-visible">
+      <path fill-rule="evenodd" class="fill-chocolate-700"></path>
+    </svg>
+  </div>
+
+  {/* The keyboard's way into the big map (a click on the map itself does the same) */}
+  <button
+    type="button"
+    data-map-open
+    aria-haspopup="dialog"
+    aria-label="Open a bigger map of Cocoa events"
+    class="btn btn-primary absolute top-[18px] right-[18px] z-1101 p-[0.55em] text-base"
   >
-    <path fill-rule="evenodd" class="fill-chocolate-700"></path>
-  </svg>
+    <svg viewBox="0 0 24 24" class="size-[1.1em]" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />
+    </svg>
+  </button>
+
+  {/* The big map. It isn't built until it's first opened, so its tiles only load if wanted */}
+  <dialog data-map-modal class="modal" aria-label="Map of Cocoa events">
+    <div class="modal-box h-[min(85svh,1000px)] max-h-none w-[min(94vw,1600px)] max-w-none overflow-visible bg-transparent p-0 shadow-none">
+      <div data-map-frame class="relative isolate size-full text-chocolate-700">
+        <div data-map class="absolute inset-0 overflow-hidden rounded-[28px] bg-pastel-blue-300"></div>
+        <svg aria-hidden="true" class="pointer-events-none absolute inset-0 z-1100 size-full overflow-visible">
+          <path fill-rule="evenodd" class="fill-chocolate-700"></path>
+        </svg>
+        <form method="dialog">
+          <button
+            aria-label="Close the map"
+            class="btn btn-primary absolute top-[18px] right-[18px] z-1101 p-[0.55em] text-base"
+          >
+            <svg viewBox="0 0 24 24" class="size-[1.1em]" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </form>
+      </div>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button>Close</button></form>
+  </dialog>
 </div>
 
 <script>
   import L from "leaflet";
   import "leaflet/dist/leaflet.css";
   import { wobblyOutline } from "../lib/wobble";
+
+  interface MapEvent {
+    city: string;
+    url?: string;
+  }
+  interface Pin {
+    lat: number;
+    lng: number;
+    events: MapEvent[];
+  }
 
   // Matches the old map image's frame, in CSS pixels
   const RADIUS = 28;
@@ -79,29 +122,55 @@ const { class: className } = Astro.props;
       </svg>`,
       iconSize: [22, 30],
       iconAnchor: [11, 30],
+      popupAnchor: [0, -28],
     });
 
-  document.querySelectorAll<HTMLElement>("[data-event-map]").forEach((root) => {
-    const mapEl = root.querySelector<HTMLElement>("[data-map]")!;
-    const frame = root.querySelector<SVGPathElement>("[data-frame] path")!;
+  const eventName = ({ city }: MapEvent) => `Cocoa ${city}`;
 
-    const map = L.map(mapEl, {
-      // The page scrolls over the map, so only wheel-zoom is off
-      scrollWheelZoom: false,
-      zoomSnap: 0.25,
-    });
+  // A pin's popup: each event there, linked to its page when it has one. Built as elements, not
+  // HTML, so a name or link from the database can never inject markup.
+  const popupContent = (events: MapEvent[]) => {
+    const list = document.createElement("ul");
+    list.className = "flex flex-col gap-[0.6em]";
+    for (const event of events) {
+      const item = document.createElement("li");
+      const name = document.createElement("p");
+      name.className = "font-display text-[1.3em] leading-tight";
+      name.textContent = eventName(event);
+      item.append(name);
+      if (event.url) {
+        const link = document.createElement("a");
+        link.href = event.url;
+        link.textContent = "Visit the event page →";
+        link.className = "link mt-[0.2em] inline-block font-semibold hover:text-chocolate-500";
+        // Another site opens in a new tab, so the map stays where the visitor left it
+        if (new URL(event.url).origin !== location.origin) {
+          link.target = "_blank";
+          link.rel = "noopener";
+        }
+        item.append(link);
+      }
+      list.append(item);
+    }
+    return list;
+  };
+
+  // A Leaflet map inside one of the hand-drawn frames, redrawing the frame whenever it resizes.
+  // Its first real size also frames the events; after that the view is left as the visitor left it.
+  const framedMap = (frameRoot: HTMLElement, seed: number, options: L.MapOptions) => {
+    const mapEl = frameRoot.querySelector<HTMLElement>("[data-map]")!;
+    const frame = frameRoot.querySelector<SVGPathElement>("svg path")!;
+    const map = L.map(mapEl, { zoomSnap: 0.25, ...options });
     lowPriorityTiles("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution:
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map);
 
-    // Redraw the frame whenever the map changes size. The first run also frames the events, once
-    // the map has a real size; after that the view is left as the visitor left it.
     let fitted = false;
     new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
-      const shape = wobblyOutline({ width, height, radius: RADIUS, strokeWidth: STROKE, seed: 100 });
+      const shape = wobblyOutline({ width, height, radius: RADIUS, strokeWidth: STROKE, seed });
       frame.setAttribute("d", `${shape.outer}${shape.inner}`);
       mapEl.style.clipPath = `path("${shape.inner}")`;
       map.invalidateSize();
@@ -109,28 +178,62 @@ const { class: className } = Astro.props;
         map.fitBounds(BOUNDS);
         fitted = true;
       }
-    }).observe(root);
+    }).observe(frameRoot);
 
+    // Draws the pins, replacing any already there. `isNew` says which should drop in
     const pins = L.layerGroup().addTo(map);
+    const showPins = (points: Pin[], options: { keyboard: boolean; isNew?: (key: string) => boolean }) => {
+      pins.clearLayers();
+      let dropped = 0;
+      for (const { lat, lng, events } of points) {
+        // A malformed pin is skipped on its own, so it can't stop the others being drawn
+        if (!Number.isFinite(lat) || !Number.isFinite(lng) || !Array.isArray(events)) continue;
+        const key = `${lat},${lng}`;
+        const icon = pinIcon(options.isNew?.(key) ? 300 + dropped++ * 120 : undefined);
+        L.marker([lat, lng], { icon, keyboard: options.keyboard, title: events.map(eventName).join(", ") })
+          .bindPopup(() => popupContent(events), { className: "cocoa-popup", maxWidth: 260 })
+          .addTo(pins);
+      }
+    };
+
+    return { map, showPins };
+  };
+
+  document.querySelectorAll<HTMLElement>("[data-event-map]").forEach((root) => {
+    const [smallFrame, bigFrame] = root.querySelectorAll<HTMLElement>("[data-map-frame]");
+    const dialog = root.querySelector<HTMLDialogElement>("[data-map-modal]")!;
+
+    // The page scrolls over the small map, so wheel-zoom is off there. Its pins stay out of the
+    // tab order (there can be dozens, in the hero); keyboard users get them in the big map.
+    const small = framedMap(smallFrame, 100, { scrollWheelZoom: false, closePopupOnClick: false });
+    let big: ReturnType<typeof framedMap> | undefined;
+    let latest: Pin[] = [];
+
+    const openBigMap = () => {
+      dialog.showModal();
+      if (!big) {
+        big = framedMap(bigFrame, 101, {});
+        big.showPins(latest, { keyboard: true });
+      }
+    };
+    root.querySelector("[data-map-open]")!.addEventListener("click", openBigMap);
+
+    // A click on the small map opens the big one, unless it's closing a pin's popup
+    let popupOpen = false;
+    small.map.on("popupopen", () => (popupOpen = true));
+    small.map.on("popupclose", () => (popupOpen = false));
+    small.map.on("click", () => (popupOpen ? small.map.closePopup() : openBigMap()));
+
     const seen = new Set<string>();
     const loadPins = async (poll = 0) => {
       try {
         const response = await fetch("/api/map-pins.json");
         if (!response.ok) return;
-        const { pins: points, pending } = (await response.json()) as {
-          pins: { lat: number; lng: number }[];
-          pending: number;
-        };
-        pins.clearLayers();
-        let dropped = 0;
-        for (const { lat, lng } of points) {
-          // A malformed pin is skipped on its own, so it can't stop the others being drawn
-          if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
-          const key = `${lat},${lng}`;
-          const icon = pinIcon(seen.has(key) ? undefined : 300 + dropped++ * 120);
-          seen.add(key);
-          L.marker([lat, lng], { icon, keyboard: false }).addTo(pins);
-        }
+        const { pins, pending } = (await response.json()) as { pins: Pin[]; pending: number };
+        latest = pins;
+        small.showPins(pins, { keyboard: false, isNew: (key) => !seen.has(key) });
+        for (const { lat, lng } of pins) seen.add(`${lat},${lng}`);
+        big?.showPins(pins, { keyboard: true });
         if (pending > 0 && poll < MAX_POLLS) setTimeout(() => loadPins(poll + 1), POLL_MS);
       } catch {
         // The map still works without pins, so a failed request is left alone
@@ -142,17 +245,42 @@ const { class: className } = Astro.props;
 
 <style>
   /* OpenStreetMap's tiles, softened and warmed a little to sit with the painted background */
-  [data-event-map] :global(.leaflet-tile-pane) {
+  [data-map-frame] :global(.leaflet-tile-pane) {
     filter: saturate(0.7) sepia(0.15) brightness(1.03);
   }
 
   /* Leaflet's attribution, in Cocoa's colours and clear of the frame */
-  [data-event-map] :global(.leaflet-control-attribution) {
+  [data-map-frame] :global(.leaflet-control-attribution) {
     margin: 0 18px 10px 0;
     border-radius: 9999px;
     padding: 0 0.6em;
     background: rgb(255 255 255 / 0.75);
     font-family: inherit;
     font-size: 10px;
+  }
+
+  /* A pin's popup, as a small pastel card with the hand-drawn outline's colour */
+  [data-map-frame] :global(.cocoa-popup .leaflet-popup-content-wrapper) {
+    border: 3px solid var(--color-chocolate-700);
+    border-radius: 1rem;
+    background: var(--color-pastel-yellow-300);
+    box-shadow: none;
+    color: var(--color-chocolate-700);
+    text-align: left;
+  }
+  [data-map-frame] :global(.cocoa-popup .leaflet-popup-content) {
+    margin: 0.8em 2.2em 0.9em 1em;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+  [data-map-frame] :global(.cocoa-popup .leaflet-popup-tip) {
+    background: var(--color-chocolate-700);
+    box-shadow: none;
+  }
+  [data-map-frame] :global(.cocoa-popup a.leaflet-popup-close-button) {
+    top: 6px;
+    right: 6px;
+    color: var(--color-chocolate-700);
   }
 </style>
