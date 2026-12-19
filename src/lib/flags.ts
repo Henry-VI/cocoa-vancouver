@@ -5,5 +5,5 @@ export const flags = {
    * opens a "signups opening soon" popup instead of the form. Flip to `true`
    * once the sign-up link (see `signupUrl` in ./site.ts) goes live.
    */
-  signupsOpen: false,
+  signupsOpen: true,
 };

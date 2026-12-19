@@ -11,5 +11,5 @@ export const site = {
    * for all pages at once. Whether the buttons are live or greyed out is a
    * separate switch — see `signupsOpen` in ./flags.ts.
    */
-  signupUrl: "https://forms.hackclub.com/REPLACE-ME",
+  signupUrl: "https://forms.hackclub.com/sign-up-for-cocoa",
 };
