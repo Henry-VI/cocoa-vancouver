@@ -39,6 +39,7 @@ import logo from "./logo.png";
 //   "./" path. Crop to 4:3 at ~1200px wide. Astro optimises it either way.
 //   See DESIGN.md → "The hand-drawn look" for photo sizing.
 import venuePhoto from "./venue.jpg";
+import sittingPig from "./sitting-pig.png";
 
 // Past Hack Club events shown lower down — the same three as the main site. These are
 // shared across every city, so leave them as-is.
@@ -407,6 +408,19 @@ const mapArrow = [cubic([6, 6], [10, 90], [180, 130], [292, 48]), polyline([264,
               );
             })}
           </ul>
+
+          {/* The pig sits on its own row under the sponsors, on the left, so adding more
+              sponsors just pushes it down. */}
+          <div class="mx-auto mt-[4vh] max-w-2xl lg:mt-[3cqw] lg:w-[88%] lg:max-w-none">
+            <div class="w-44 lg:w-[19cqw]" data-reveal>
+              <Image
+                src={sittingPig}
+                alt="A cartoon pink pig with white feathery wings, sitting down and looking up"
+                width={720}
+                class="h-auto w-full transition-transform duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.02]"
+              />
+            </div>
+          </div>
         </section>
       )
     }
