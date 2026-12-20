@@ -1,0 +1,1249 @@
+---
+/*
+  Cocoa Inland Empire — our own event page, built from the shared template.
+  Keep the imports reaching up two levels; this file has to stay in its folder.
+*/
+
+import { Image } from "astro:assets";
+import Layout from "../../layouts/Layout.astro";
+import Card from "../../components/Card.astro";
+import Outline from "../../components/Outline.astro";
+import Footer from "../../components/Footer.astro";
+import SiteBackground from "../../components/SiteBackground.astro";
+import WobblyImage from "../../components/WobblyImage.astro";
+import DrawnArrow from "../../components/DrawnArrow.astro";
+import EventMap from "../../components/EventMap.astro";
+import SignupButton from "../../components/SignupButton.astro";
+import SiteWindow from "../../components/SiteWindow.astro";
+import { cubic, polyline } from "../../lib/wobble";
+
+// ▶ TODO: if the IE event gets its own logo, drop it in beside this file as logo.png.
+//   Otherwise the standard Cocoa logo is fine.
+import logo from "./logo.png";
+
+// ▶ TODO: swap venue.jpg once we have a real photo of the space. 4:3, ~1200px wide.
+import venuePhoto from "./venue.jpg";
+
+// Hand-drawn art for the pour section below the hero. The cup tumbles at the top and
+// does the pouring; the marshmallow mascot catches drips at the bottom. The original
+// text-on-background sticker is still around (kept for future use) but the pour uses
+// the cup alone so it can tilt and spin without the baked-in title going sideways.
+// import ieCup from "./cup.png";
+import ieMascot from "./mascot.png";
+
+// Past Hack Club events shown lower down — same three as the main site, left alone.
+import scrapyard from "../../assets/scrapyard.png";
+import daydream from "../../assets/daydream.jpg";
+import campfire from "../../assets/campfire.jpg";
+
+// Screenshots used by the 3D-scroll workshop preview. These are already in src/assets
+// (they're on the homepage showcase), so no need to re-upload them here.
+import siteBowl from "../../assets/site-bowl.png";
+import siteNeven from "../../assets/site-neven.png";
+import sitePartavocado from "../../assets/site-partavocado.png";
+
+// Prerendered: nothing on this page needs the server at request time.
+export const prerender = true;
+
+// ───────────────────────────────────────────────────────────────────────────
+//  THE EVENT.  Everything the page reads lives in this block.
+// ───────────────────────────────────────────────────────────────────────────
+const event = {
+  city: "Inland Empire",
+
+  // Two-day weekend event.
+  date: "Jan 16th–17th, 2027",
+
+  // ▶ TODO: adjust once the venue tells us when we can start loading in.
+  time: "10:00 AM – 6:00 PM, both days",
+
+  // ▶ TODO: real venue + address + Google Maps link.
+  venue: {
+    name: "TBD — we're close to locking it in!",
+    address: "Somewhere in the Inland Empire, CA",
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Riverside+CA",
+  },
+
+  // Short, warm welcome. Keep it in our voice.
+  intro:
+    "We're bringing Cocoa to the IE for a full weekend! Two days of making your own personal site — the kind that's actually yours, not a profile on somebody else's app. Bring a laptop, we'll bring the snacks, workshops, and a little bit of chaos.",
+
+  // Two-day shape: Saturday is learn-and-build, Sunday is make-it-weird + ship.
+  // The 3D-scroll workshop sits on Sunday morning — see the Workshops section below.
+  schedule: [
+    { time: "Sat · 10:00 AM", activity: "Doors open! say hi, pick a seat, get settled" },
+    { time: "Sat · 10:30 AM", activity: "Welcome + icebreaker" },
+    { time: "Sat · 11:00 AM", activity: "Workshop 1: your first web page, from scratch" },
+    { time: "Sat · 12:30 PM", activity: "Lunch (on us)" },
+    { time: "Sat · 1:30 PM", activity: "Build time, with mentors on hand" },
+    { time: "Sat · 5:30 PM", activity: "Wrap day one, go sleep on your ideas" },
+    { time: "Sun · 10:00 AM", activity: "Back at it! maybe a warmup" },
+    { time: "Sun · 11:00 AM", activity: "Workshop 2: scroll + 3D; make your site move!!" },
+    { time: "Sun · 1:00 PM", activity: "Lunch, then build time until you ship" },
+    { time: "Sun · 5:00 PM", activity: "Show & tell: everyone shares what they made" },
+    { time: "Sun · 5:45 PM", activity: "Prizes, group photo, and we wrap up" },
+  ],
+
+  // Workshop highlights; sits between Details and Schedule. The 3D-scroll one is the
+  // one we're hyping; its card has a little live preview of the effect built into the page.
+  workshops: [
+    {
+      title: "Your first web page",
+      body: "HTML, CSS, and enough of the browser to feel at home in it. You walk out with a page that's live on the internet.",
+    },
+    {
+      title: "Scroll like it's 3D",
+      body: "Make your site move with the reader — tilts, parallax, a stack of screens that drift past as you scroll. We'll build it live, then you remix it.",
+      // The card below shows a tiny version of the thing you'll learn to make.
+      spotlight: true,
+    },
+    {
+      title: "Make it yours",
+      body: "Fonts, colours, a goofy cursor, a page for your cat. Mentors float around the room so you can ask dumb questions in private.",
+    },
+  ],
+
+  // No sponsors yet — leave the array empty and the section just doesn't render.
+  sponsors: [],
+
+  // IE-specific questions. General Cocoa stuff links back to the main site's FAQ.
+  faqs: [
+    {
+      question: "Where in the IE is it?",
+      answer:
+        'We\'re finishing up the venue — <a href="#details">keep an eye on the details section above</a>, it\'ll update once we have the address.',
+    },
+    {
+      question: "How far do you need to travel from?",
+      answer:
+        "Anywhere in the IE works! Riverside, San Bernardino, Fontana, Rancho, Ontario, Redlands, Moreno Valley, all of it. LA and OC folks are welcome too; the 60 and the 10 both hit us. everything is game",
+    },
+    {
+      question: "Do I need to know how to code?",
+      answer:
+        "Nope. If you can open a browser, you can do this. Half the point of Cocoa is that it's your first time.",
+    },
+    {
+      question: "What should I bring?",
+      answer: "A laptop, its charger, and yourself. We handle food, drinks, stickers, and wifi.",
+    },
+    {
+      question: "I have another question!",
+      answer:
+        'drip into #cocoa on the <a href="https://hackclub.com/slack">Hack Club Slack</a>. The general stuff is answered on the <a href="https://cocoa.hackclub.com/#faq">main Cocoa FAQ</a> too.',
+    },
+  ],
+};
+
+// Sponsor plumbing — same shape as the template so adding a sponsor later just works.
+const folderImages = import.meta.glob<ImageMetadata>("./**/*.{png,jpg,jpeg,webp,avif,svg}", {
+  eager: true,
+  import: "default",
+});
+
+const sponsors = event.sponsors
+  .filter(({ logo }) => logo?.trim())
+  .map(({ name, logo, alt, url }) => {
+    const path = logo.trim();
+    if (/^https?:\/\//.test(path)) return { name, src: path, alt, url };
+    const key = path.startsWith("./") ? path : `./${path}`;
+    const src = folderImages[key];
+    if (!src) {
+      throw new Error(
+        `Sponsor logo "${logo}" isn't in this event's folder. Put the image next to index.astro and write its path like "./logo-name.png".`,
+      );
+    }
+    return { name, src, alt, url };
+  });
+
+const sponsorWidth =
+  sponsors.length === 1
+    ? "w-full max-w-sm lg:w-[30cqw] lg:max-w-none"
+    : sponsors.length === 2
+      ? "w-[calc(50%-0.5*var(--sponsor-gap))] lg:w-[25cqw]"
+      : sponsors.length <= 4
+        ? `w-[calc(50%-0.5*var(--sponsor-gap))] ${sponsors.length === 3 ? "lg:w-[21cqw]" : "lg:w-[17cqw]"}`
+        : "w-[calc(50%-0.5*var(--sponsor-gap))] md:w-[calc(33.333%-0.667*var(--sponsor-gap))] lg:w-[14cqw]";
+
+// Nav: local sections on this page, plus a Workshops and Team entry.
+const navLinks = [
+  { label: "About", href: "#about" },
+  { label: "Details", href: "#details" },
+  { label: "Workshops", href: "#workshops" },
+  { label: "Team", href: "#team" },
+  { label: "Schedule", href: "#schedule" },
+  { label: "FAQ", href: "#faq" },
+];
+
+// ─── Organizers ─────────────────────────────────────────────────────────
+// Everyone running Cocoa IE, shown in the "Meet the team" section below.
+//   photo: a path relative to THIS folder, e.g. "./christian-tham.jpg".
+//          Drop the headshot in src/pages/inland-empire/ with that exact
+//          filename and it'll render through Astro's image optimisation.
+//          Leave it as the default path (file missing) and the card falls
+//          back to the person's initials in a wobbly chocolate circle.
+// Square photos (~400x400+) look best; the frame crops to a circle.
+const organizers = [
+  { name: "Christian Tham",      role: "Organizer", photo: "./christian-tham.png" },
+  { name: "Alisa Liu",           role: "Organizer",        photo: "./alisa-liu.png" },
+  { name: "EJone Yang",          role: "Organizer",        photo: "./ejone-yang.png" },
+  { name: "James A.",            role: "Organizer",        photo: "./james-a.png" },
+  { name: "Jay Kim",             role: "Organizer",        photo: "./jay-kim.png" },
+  { name: "Leo Lin",             role: "Organizer",        photo: "./LeoLin.png" },
+  { name: "Sarah Lin",           role: "Organizer",        photo: "./sarah-lin.jpg" },
+  { name: "Videsh Arivazhagan",  role: "Organizer",        photo: "./videsh-arivazhagan.png" },
+];
+
+// Resolve each organizer's photo via the folder glob (same `folderImages` map
+// the sponsors use). Missing files leave `src` undefined so the UI can show
+// an initials placeholder instead of breaking the build.
+const resolvedOrganizers = organizers.map(({ name, role, photo }) => {
+  const key = photo.startsWith("./") ? photo : `./${photo}`;
+  const src = (folderImages[key] as ImageMetadata | undefined) ?? null;
+  const initials = name
+    .split(/\s+/)
+    .map((w) => w[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+  return { name, role, src, initials };
+});
+
+const pastEvents = [
+  {
+    name: "Scrapyard",
+    href: "https://scrapyard.hackclub.com",
+    text: "Build wacky stuff, get wacky prizes! In-person hackathon in 70+ cities",
+    photo: scrapyard,
+    alt: "Teens laughing around a table of laptops and snacks at Scrapyard Busan",
+  },
+  {
+    name: "Daydream",
+    href: "https://daydream.hackclub.com",
+    text: "Student led game jams in 200 cities globally, from London to NYC to Sydney!",
+    photo: daydream,
+    alt: "A big group of grinning teens squeezed into a selfie, throwing peace signs, at Daydream Columbus",
+  },
+  {
+    name: "Campfire",
+    href: "https://campfire.hackclub.com",
+    text: "Our largest game yet! 10k teens, 1 weekend, making games at the same time!",
+    photo: campfire,
+    alt: "Teens holding up their new tote bags around a busy table of laptops at Campfire Belgrade",
+  },
+];
+
+// Hand-drawn arrows. Seeds use the 800 block so they don't collide with other cities.
+const eventsArrow = [cubic([315, 50], [260, -5], [60, -10], [30, 170]), polyline([6, 150], [30, 176], [52, 148])];
+const mapArrow = [cubic([6, 6], [10, 90], [180, 130], [292, 48]), polyline([264, 45], [292, 48], [285, 75])];
+
+// Three screens stacked inside the 3D-scroll workshop card. They tilt as you scroll past.
+const stackedScreens = [
+  { src: siteBowl, alt: "A playful screenshot of the Bowl personal site", address: "yourname.com", fill: "fill-pastel-pink-300", seed: 820 },
+  { src: siteNeven, alt: "A screenshot of Neven's personal site with a chunky title", address: "friend-of-yours.com", fill: "fill-pastel-yellow-300", seed: 822 },
+  { src: sitePartavocado, alt: "A screenshot of the Partavocado personal site", address: "another-friend.com", fill: "fill-pastel-blue-300", seed: 824 },
+];
+---
+
+<Layout title={`Cocoa ${event.city}`} description={`Build your first personal website at Cocoa ${event.city}, ${event.date}.`}>
+  <SiteBackground>
+    {/* ───────────────────────── HERO ───────────────────────── */}
+    <div class="mx-auto flex min-h-svh max-w-page flex-col gap-[6vh] px-gutter py-[4vh]">
+      <header class="flex flex-col-reverse items-center gap-[3vh] lg:flex-row lg:items-start lg:justify-between">
+        <h1 class="w-4/5 max-w-sm lg:mt-[5vh] lg:w-[min(calc(31*var(--page-vw)),63vh)] lg:max-w-none">
+          <a href="https://cocoa.hackclub.com">
+            <Image src={logo} alt="Hack Club Cocoa" loading="eager" fetchpriority="high" class="h-auto w-full" />
+          </a>
+        </h1>
+
+        <nav>
+          <ul class="mt-[var(--cloud-nav-offset)] flex flex-wrap justify-center gap-x-[1.25em] gap-y-2 font-display text-nav lg:-mr-[var(--cloud-outset)] lg:w-[var(--cloud-width)]">
+            {
+              navLinks.map(({ label, href }) => (
+                <li>
+                  <a href={href} class="transition-colors hover:text-chocolate-700">
+                    {label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </header>
+
+      <main class="flex flex-1 flex-col items-center gap-[6vh] text-center lg:flex-row lg:justify-between lg:text-left">
+        <section class="flex flex-col items-center gap-[4vh] lg:items-start">
+          <h2 class="max-w-[20ch] font-display text-hero leading-tight text-balance">
+            Build your first personal website in the {event.city}!
+          </h2>
+
+          <p class="flex flex-wrap items-center justify-center gap-x-[0.75em] gap-y-1 text-hero-sub font-medium text-chocolate-500 lg:justify-start">
+            <span>{event.date}</span>
+            <svg
+              viewBox="0 0 24 24"
+              class="size-[1em]"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 2C12 8 16 12 22 12C16 12 12 16 12 22C12 16 8 12 2 12C8 12 12 8 12 2Z" />
+            </svg>
+            <span>{event.city}, CA</span>
+          </p>
+
+          <SignupButton label="Sign up for free!" class="text-cta font-semibold" />
+        </section>
+
+        <figure id="map" class="relative w-full max-w-md lg:w-[min(calc(27*var(--page-vw)),55vh)] lg:max-w-none lg:shrink-0">
+          <div class="absolute right-full bottom-[18%] mr-[3%] hidden w-[66%] text-chocolate-500 lg:block">
+            <p class="-rotate-[6deg] text-center font-display text-[clamp(1rem,calc(1.5*var(--page-vw)),1.875rem)] leading-tight">
+              Find an event near you!
+            </p>
+            <DrawnArrow
+              lines={mapArrow}
+              strokeWidth={5}
+              seed={812}
+              width={300}
+              height={120}
+              class="mt-[0.4em] w-full"
+            />
+          </div>
+
+          <EventMap class="w-full" />
+        </figure>
+      </main>
+    </div>
+
+    {/* ─────────────────────── COCOA POUR ───────────────────────
+        A tall section that acts as a playful transition. The cup tumbles into frame at
+        the top, tips over, and goofy uneven chocolate pours out — a narrow stream
+        widening into a pool with VERY mismatched hanging drips (some fat teardrops,
+        some skinny stubs, some long ribbons). The mascot catches drips at the bottom.
+        As the pour drains off the bottom edge the hand-drawn "Cocoa Inland Empire"
+        title fades in underneath. All geometry is rebuilt per frame in the script
+        below; drip shapes are seeded from a fixed pseudo-random table so they look
+        varied but repeat the same personality on each load. */}
+    <section
+      id="pour-reveal"
+      class="relative mx-auto w-full max-w-page overflow-visible"
+      style="height: 300vh;"
+      aria-label="The Cocoa Inland Empire cup tumbling in, pouring cocoa across the screen"
+    >
+      <div class="sticky top-0 h-svh w-full overflow-hidden" data-pour-stage>
+        {/* UNDER LAYER — the title revealed as the pour drains. Big display font, the
+            yellow-and-blue two-tone from the original sticker, hand-drawn chocolate
+            outline to keep it consistent with everything else on the site. */}
+        <div class="absolute inset-0 flex flex-col items-center justify-center px-gutter text-center">
+          <h2
+            data-pour-under
+            class="font-display leading-[0.95] select-none"
+            style="font-size: clamp(3rem, 11vw, 8.5rem); opacity: 0; transform: translateY(1.2rem) rotate(-1.5deg); color: var(--color-pastel-yellow-300); -webkit-text-stroke: clamp(2px, 0.35vw, 5px) var(--color-chocolate-700); text-shadow: 0 clamp(6px, 1vw, 12px) 0 var(--color-chocolate-700);"
+          >
+            Cocoa<br />Inland Empire
+          </h2>
+          <p
+            data-pour-under
+            data-pour-under-delay="0.08"
+            class="mt-[0.9em] max-w-md font-sans font-medium text-chocolate-500 leading-snug select-none"
+            style="font-size: clamp(1rem, 1.6vw, 1.5rem); opacity: 0; transform: translateY(1rem);"
+          >
+            Jan 16–17 · a weekend of this
+          </p>
+        </div>
+
+        {/* POUR LAYER — the chocolate and the mascot. The cup sits above this in its
+            own wrapper so its transform stays uncoupled from the SVG. */}
+        <div data-pour-layer class="absolute inset-0" style="will-change: transform;">
+          <svg
+            data-pour-svg
+            class="absolute inset-0 h-full w-full overflow-visible"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            style="filter: drop-shadow(0 6px 0 rgba(92, 61, 49, 0.25));"
+          >
+            {/* Three stacked layers for that "painted, multicoloured" look:
+                1. Shadow (chocolate-700): slightly larger, offset down — the drip's
+                   dark side, visible around each teardrop's tip.
+                2. Main (chocolate-500): the body of the pour.
+                3. Highlight (chocolate-300): a lighter cream ribbon on top, like
+                   milk marbled through the chocolate. Every path is rebuilt per
+                   frame so all three layers stay in sync. */}
+            <path data-pour-shadow fill="var(--color-chocolate-700)" d=""></path>
+            <path data-pour-path fill="var(--color-chocolate-500)" d=""></path>
+            <path data-pour-ribbon fill="var(--color-chocolate-300)" opacity="0.7" d=""></path>
+            {/* Free-floating splash droplets that break away from the pour. */}
+            <g data-pour-splash fill="var(--color-chocolate-500)"></g>
+          </svg>
+
+          {/* Mascot — a marshmallow holding a mug, catching drips off to one side. */}
+          <!-- <div
+            data-pour-mascot
+            class="absolute will-change-transform"
+            style="right: clamp(4%, 7vw, 10%); bottom: clamp(10%, 14vh, 18%); width: clamp(100px, 14vw, 190px); transform: rotate(-6deg); opacity: 0;"
+          >
+            <Image
+              src={ieMascot}
+              alt="A cheerful marshmallow character hugging a pink mug"
+              widths={[200, 360]}
+              sizes="(min-width: 1024px) 14vw, 28vw"
+              class="h-auto w-full select-none"
+              style="filter: drop-shadow(0 6px 0 rgba(92, 61, 49, 0.25));"
+            />
+          </div> -->
+        </div>
+
+        {/* THE CUP — tumbles in from above the viewport, tips over, and pours.
+            Kept outside the SVG so CSS transforms (rotate + translate) can drive it
+            cleanly. Resting transform sits it upright off-screen above the stage. */}
+        <!-- <div
+          data-pour-cup
+          class="absolute left-1/2 top-0 w-[clamp(180px,26vw,380px)] -translate-x-1/2 will-change-transform"
+          style="transform: translate(-50%, -140%) rotate(0deg); transform-origin: 50% 65%;"
+        >
+          <Image
+            src={ieCup}
+            alt="A hand-drawn mug of cocoa with marshmallows, a chocolate stick and a red Hack Club flag"
+            widths={[320, 560, 900]}
+            sizes="(min-width: 1024px) 26vw, 60vw"
+            class="h-auto w-full select-none"
+            loading="eager"
+            style="filter: drop-shadow(0 10px 0 rgba(92, 61, 49, 0.3));"
+          />
+        </div> -->
+      </div>
+    </section>
+
+    {/* ───────────────────────── ABOUT ───────────────────────── */}
+    <section id="about" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <div class="mx-auto flex max-w-2xl flex-col items-center gap-[6vh] lg:max-w-none lg:flex-row lg:items-center lg:justify-between lg:gap-[4cqw]">
+        <div class="flex w-full flex-col gap-[6vh] lg:w-[54%] lg:gap-[5cqw]">
+          <Card data-reveal>
+            <h2 class="mb-[0.75em] font-display text-card-title leading-tight">What's Cocoa?</h2>
+            <p class="text-card-body leading-snug">
+              Cocoa is a free, beginner-friendly website jam by Hack Club. In one cosy day you'll build
+              and publish your very own personal website — your customisable corner of the internet —
+              with workshops, mentors, snacks and new friends.
+            </p>
+          </Card>
+
+          <Card data-reveal>
+            <h2 class="mb-[0.75em] font-display text-card-title leading-tight">Cocoa in the IE</h2>
+            <p class="text-card-body leading-snug">{event.intro}</p>
+          </Card>
+        </div>
+
+        <WobblyImage
+          src={venuePhoto}
+          alt="Two teens leaning over a laptop together at a busy table of snacks and drinks, with more people working in the bright room behind them"
+          frameWidth={400}
+          radius={30}
+          strokeWidth={6}
+          seed={820}
+          class="w-full max-w-md lg:w-[39%] lg:max-w-none photo-tilt-right"
+          data-reveal
+        />
+      </div>
+    </section>
+
+    {/* ───────────────────── DETAILS (when & where) ───────────────────── */}
+    <section id="details" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <div class="mx-auto grid max-w-2xl grid-cols-1 gap-[4vh] lg:max-w-none lg:w-[88%] lg:grid-cols-3 lg:gap-[3cqw]">
+        <Card class="text-center" data-reveal>
+          <h3 class="mb-[0.5em] font-display text-card-title leading-tight">When</h3>
+          <p class="text-card-body leading-snug">{event.date}</p>
+          <p class="mt-[0.3em] text-card-body leading-snug text-white/85">{event.time}</p>
+        </Card>
+
+        <Card class="text-center" data-reveal>
+          <h3 class="mb-[0.5em] font-display text-card-title leading-tight">Where</h3>
+          <p class="text-card-body leading-snug">{event.venue.name}</p>
+          <p class="mt-[0.3em] text-card-body leading-snug text-white/85">{event.venue.address}</p>
+          <a
+            href={event.venue.mapsUrl}
+            target="_blank"
+            rel="noopener"
+            class="link mt-[0.6em] inline-block font-semibold text-white hover:text-pastel-blue-300"
+          >
+            Get directions →
+          </a>
+        </Card>
+
+        <Card class="flex flex-col items-center justify-center text-center" data-reveal>
+          <h3 class="mb-[0.5em] font-display text-card-title leading-tight">Cost</h3>
+          <p class="text-card-body leading-snug">Free! Food, snacks and good vibes included.</p>
+        </Card>
+      </div>
+    </section>
+
+    {/* ───────────────────────── WORKSHOPS ─────────────────────────
+        IE-specific section. One of the three cards is a little live preview of the
+        3D-scroll workshop: three browser windows stacked with CSS perspective that tilt
+        as you scroll past. The script at the bottom of the page drives it. */}
+    <section id="workshops" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <Card class="mx-auto w-full max-w-2xl text-center lg:w-[52%] lg:max-w-none" data-reveal>
+        <h2 class="font-display text-card-heading leading-tight">What we'll make together</h2>
+        <p class="mt-[0.6em] text-card-body leading-snug text-white/85">
+          Three short workshops through the day. You skip around between them, and mentors are around
+          the whole time for the in-between bits.
+        </p>
+      </Card>
+
+      <ul class="mx-auto mt-[6vh] grid max-w-md grid-cols-1 gap-[4vh] md:max-w-none md:grid-cols-3 md:gap-[3cqw] lg:mt-[4cqw] lg:w-[88%] lg:items-stretch">
+        {
+          event.workshops.map(({ title, body, spotlight }, i) => (
+            <li class={spotlight ? "md:col-span-3 md:row-start-1 lg:col-span-1 lg:row-start-auto" : ""} data-reveal>
+              <Card class="flex h-full flex-col gap-[0.9em]">
+                <h3 class="font-display text-card-title leading-tight">{title}</h3>
+                <p class="text-card-body leading-snug text-white/85">{body}</p>
+                {spotlight && (
+                  <div
+                    id="workshop-3d"
+                    class="mt-[0.4em] overflow-visible"
+                    style="perspective: 1400px; perspective-origin: 50% 45%;"
+                  >
+                    {/* Explicit height (clamped to the card's width) so the fanned
+                        windows always have room; percentages-of-width hacks for
+                        vertical centering never worked reliably across aspect ratios. */}
+                    <div
+                      data-stack
+                      class="relative mx-auto w-full"
+                      style="height: clamp(220px, 44cqw, 380px); transform-style: preserve-3d;"
+                    >
+                      {stackedScreens.map((screen, j) => (
+                        <div
+                          data-stack-item
+                          class="absolute left-[8%] right-[8%] will-change-transform motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out"
+                          style={`
+                            top: ${6 + j * 20}%;
+                            z-index: ${10 - j};
+                            transform-origin: 50% 50%;
+                            transform: rotateX(-10deg) rotateY(${(j - 1) * 16}deg) translateZ(0);
+                            filter: drop-shadow(0 ${8 + j * 5}px 0 rgba(92, 61, 49, 0.22));
+                          `}
+                        >
+                          <SiteWindow
+                            src={screen.src}
+                            alt={screen.alt}
+                            address={screen.address}
+                            fill={screen.fill}
+                            seed={screen.seed}
+                            class="w-full"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                    <p class="mt-[1em] text-center text-card-body leading-snug text-white/75">
+                      <span aria-hidden="true">↑</span> scroll the page and watch them move
+                    </p>
+                  </div>
+                )}
+              </Card>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {/* ───────────────────────── TEAM ─────────────────────────
+        Organisers running Cocoa Inland Empire. Each card is a Card with a
+        round WobblyImage portrait, the person's name, and their role. Photos
+        resolve via the folder glob (see `resolvedOrganizers` above) — missing
+        headshots fall back to initials in a wobbly pastel circle so the
+        section keeps its shape while the photos trickle in. */}
+    <section id="team" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <Card class="mx-auto w-full max-w-2xl text-center lg:w-[52%] lg:max-w-none" data-reveal>
+        <h2 class="font-display text-card-heading leading-tight">Meet the team</h2>
+        <p class="mt-[0.6em] text-card-body leading-snug text-white/85">
+          Everyone running Cocoa Inland Empire — say hi when you get there.
+        </p>
+      </Card>
+
+      <ul
+        class="mx-auto mt-[6vh] grid max-w-md grid-cols-2 gap-[4vh] sm:grid-cols-3 md:max-w-none md:grid-cols-4 md:gap-[2.5cqw] lg:mt-[4cqw] lg:w-[88%]"
+      >
+        {
+          resolvedOrganizers.map(({ name, role, src, initials }, i) => (
+            <li data-reveal>
+              <Card class="flex h-full flex-col items-center gap-[0.6em] text-center">
+                {src ? (
+                  <WobblyImage
+                    src={src}
+                    alt={`${name}, ${role.toLowerCase()} at Cocoa Inland Empire`}
+                    frameWidth={240}
+                    radius={120}
+                    strokeWidth={5}
+                    seed={880 + i * 3}
+                    class="w-[72%]"
+                  />
+                ) : (
+                  // Fallback: wobbly pastel circle with the person's initials.
+                  // One of three pastels so the row doesn't read as all one colour.
+                  <div class="relative isolate flex aspect-square w-[72%] items-center justify-center">
+                    <Outline
+                      fill={
+                        i % 3 === 0
+                          ? "fill-pastel-blue-300"
+                          : i % 3 === 1
+                            ? "fill-pastel-yellow-300"
+                            : "fill-pastel-pink-300"
+                      }
+                      class="[rx:50%] [stroke-width:5px]"
+                    />
+                    <span class="relative font-display text-card-heading leading-none text-chocolate-700">
+                      {initials}
+                    </span>
+                  </div>
+                )}
+                <h3 class="font-display text-card-title leading-tight">{name}</h3>
+                <p class="text-card-body leading-snug text-white/85">{role}</p>
+              </Card>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {/* ───────────────────────── SPONSORS ─────────────────────────
+        Only shown when `sponsors` has at least one logo. */}
+    {
+      sponsors.length > 0 && (
+        <section id="sponsors" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+          <Card class="mx-auto w-full max-w-2xl text-center lg:w-[46%] lg:max-w-none" data-reveal>
+            <h2 class="font-display text-card-heading leading-tight">
+              {sponsors.length === 1 ? "Thanks to our sponsor!" : "Thanks to our sponsors!"}
+            </h2>
+          </Card>
+
+          <ul class="mx-auto mt-[6vh] flex max-w-2xl flex-wrap justify-center gap-(--sponsor-gap) [--sponsor-gap:clamp(1rem,2.5cqw,2.5rem)] lg:mt-[4cqw] lg:max-w-none lg:w-[88%]">
+            {sponsors.map(({ name, src, alt, url }) => {
+              const tile = (
+                <>
+                  <span class="relative isolate block aspect-[2/1] w-full p-[clamp(0.75rem,1.5cqw,1.75rem)]">
+                    <Outline fill="fill-pastel-blue-300" class="[rx:clamp(1rem,1.5cqw,1.75rem)] [stroke-width:clamp(5px,0.4cqw,8px)]" />
+                    {typeof src === "string" ? (
+                      <img src={src} alt={alt} loading="lazy" decoding="async" class="size-full object-contain" />
+                    ) : (
+                      <Image src={src} alt={alt} width={Math.min(640, src.width)} class="size-full object-contain" />
+                    )}
+                  </span>
+                  {name?.trim() && (
+                    <span class="font-semibold text-card-body leading-snug text-chocolate-700">{name}</span>
+                  )}
+                </>
+              );
+              const tileClass = "flex flex-col items-center gap-[0.5em] text-center";
+              return (
+                <li class={sponsorWidth} data-reveal>
+                  {url ? (
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noopener"
+                      class={`${tileClass} rounded-[clamp(1rem,1.5cqw,1.75rem)] transition-transform duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.02] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-500`}
+                    >
+                      {tile}
+                    </a>
+                  ) : (
+                    <div class={tileClass}>{tile}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )
+    }
+
+    {/* ───────────────────────── SCHEDULE ───────────────────────── */}
+    <section id="schedule" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <Card class="mx-auto w-full max-w-2xl text-center lg:w-[46%] lg:max-w-none" data-reveal>
+        <h2 class="font-display text-card-heading leading-tight">The plan for the day</h2>
+      </Card>
+
+      <ul class="mx-auto mt-[6vh] flex max-w-2xl flex-col gap-[clamp(1rem,2cqw,2rem)] lg:mt-[4cqw] lg:w-[70%] lg:max-w-none">
+        {
+          event.schedule.map(({ time, activity }) => (
+            <li class="relative isolate flex flex-col gap-[0.2em] px-[clamp(1.25rem,2cqw,2.5rem)] py-[clamp(1rem,1.8cqw,2rem)] text-white sm:flex-row sm:items-baseline sm:gap-[1.5em]" data-reveal>
+              <Outline class="[rx:clamp(1rem,1.5cqw,1.75rem)] [stroke-width:clamp(5px,0.4cqw,8px)]" />
+              <span class="shrink-0 font-display text-card-title leading-tight sm:w-[7em]">{time}</span>
+              <span class="text-card-body leading-snug">{activity}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {/* ───────────────────────── PAST EVENTS ───────────────────────── */}
+    <section id="past-events" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <div class="mx-auto flex max-w-2xl items-start justify-end lg:max-w-none">
+        <DrawnArrow
+          lines={eventsArrow}
+          strokeWidth={6}
+          seed={840}
+          width={320}
+          height={190}
+          class="mt-[3cqw] mr-[3cqw] hidden w-[18%] text-chocolate-700 lg:block"
+        />
+
+        <Card class="w-full lg:w-[64%]" data-reveal>
+          <h2 class="font-display text-card-heading leading-snug">
+            Hack Club has helped teens organize hundreds of events globally! Check out some past
+            events
+          </h2>
+        </Card>
+      </div>
+
+      <ul class="mx-auto mt-[6vh] grid max-w-md grid-cols-1 gap-[4vh] md:max-w-none md:grid-cols-3 md:gap-[3.5cqw] lg:mt-[4cqw] lg:w-[88%]">
+        {
+          pastEvents.map(({ name, href, text, photo, alt }, i) => (
+            <li data-reveal>
+              <a
+                href={href}
+                class="block h-full rounded-[clamp(1rem,1.7cqw,2rem)] transition-transform duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.01] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-500"
+              >
+                <Card class="flex h-full flex-col items-center gap-[0.9em] text-center text-card-body">
+                  <h3 class="font-display text-card-heading leading-tight">{name}</h3>
+                  <WobblyImage
+                    src={photo}
+                    alt={alt}
+                    frameWidth={374}
+                    radius={30}
+                    strokeWidth={6}
+                    seed={845 + i}
+                    class="w-[85%]"
+                  />
+                  <p class="leading-snug">{text}</p>
+                </Card>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {/* ───────────────────────── FAQ ───────────────────────── */}
+    <section id="faq" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <Card class="mx-auto w-full max-w-2xl text-center lg:w-[40%] lg:max-w-none" data-reveal>
+        <h2 class="font-display text-card-heading leading-tight">Questions?</h2>
+      </Card>
+
+      <div class="mx-auto mt-[6vh] flex max-w-2xl flex-col gap-[clamp(1rem,2cqw,2rem)] lg:mt-[5cqw] lg:w-[70%] lg:max-w-none">
+        {
+          event.faqs.map(({ question, answer }) => (
+            <div class="relative isolate text-card-body text-white" data-reveal>
+              <Outline class="[rx:clamp(1rem,1.5cqw,1.75rem)] [stroke-width:clamp(5px,0.4cqw,8px)]" />
+              <details name="faq" class="group collapse rounded-[clamp(1rem,1.5cqw,1.75rem)]">
+                <summary class="collapse-title flex list-none items-center justify-between gap-[1em] px-[clamp(1rem,1.6cqw,2rem)] py-[clamp(0.75rem,1.5cqw,1.75rem)] leading-snug focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+                  <span class="font-semibold">{question}</span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="size-[1em] shrink-0 transition-transform duration-300 ease-bounce group-open:rotate-180"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 5H21L12 20Z" />
+                  </svg>
+                </summary>
+                <p
+                  class="collapse-content motion-safe:group-open:animate-answer-in px-[clamp(1rem,1.6cqw,2rem)] pb-[clamp(0.75rem,1.5cqw,1.75rem)] leading-snug [&_a]:link [&_a:hover]:text-pastel-blue-300"
+                  set:html={answer}
+                />
+              </details>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    {/* ───────────────────────── SIGN-UP CTA ───────────────────────── */}
+    <section id="signup" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <Card class="mx-auto flex max-w-2xl flex-col items-center gap-[1em] text-center lg:max-w-3xl" data-reveal>
+        <h2 class="font-display text-card-heading leading-tight">See you in the IE?</h2>
+        <p class="text-card-body leading-snug">
+          Join us the weekend of {event.date}. It's free, all are welcome, and your future self will
+          thank you for showing up.
+        </p>
+        <SignupButton label={`Sign up for Cocoa ${event.city}!`} class="mt-[0.5em] text-cta font-semibold" />
+      </Card>
+    </section>
+  </SiteBackground>
+
+  <Footer />
+
+  {/* ─── Scroll animators for this page. Two things to drive:
+         1. #pour-reveal: a cocoa pour. The cup tumbles in from above, tips over, and a
+            narrow stream widens into a pool with uneven goofy drips (different widths,
+            lengths, and personalities per drip — seeded from fixed tables so they look
+            varied but stay consistent across reloads). Occasional splash droplets break
+            away. Mascot catches drips at the bottom. The big "Cocoa Inland Empire"
+            title fades in underneath as the pour drains off the bottom edge.
+         2. #workshop-3d: three screen screenshots that fan open as the section crosses
+            the viewport. (Separate workshop, kept from before.)
+         Both bail out on prefers-reduced-motion: reduce. ─────────────────────── */}
+  <script>
+    (function () {
+      // ── Pour element wiring ─────────────────────────────────────────────
+      const pour = document.getElementById("pour-reveal");
+      const svg = pour?.querySelector<SVGSVGElement>("[data-pour-svg]");
+      const shadowPath = pour?.querySelector<SVGPathElement>("[data-pour-shadow]");
+      const pourPath = pour?.querySelector<SVGPathElement>("[data-pour-path]");
+      const ribbonPath = pour?.querySelector<SVGPathElement>("[data-pour-ribbon]");
+      const splashGroup = pour?.querySelector<SVGGElement>("[data-pour-splash]");
+      const cupEl = pour?.querySelector<HTMLElement>("[data-pour-cup]");
+      const mascotEl = pour?.querySelector<HTMLElement>("[data-pour-mascot]");
+      const underEls = pour
+        ? Array.from(pour.querySelectorAll<HTMLElement>("[data-pour-under]"))
+        : [];
+
+      // ── Workshop element wiring ─────────────────────────────────────────
+      const workshop = document.getElementById("workshop-3d");
+      const stackItems = workshop
+        ? Array.from(workshop.querySelectorAll<HTMLElement>("[data-stack-item]"))
+        : [];
+
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      // ── Drip personalities ──────────────────────────────────────────────
+      // Hand-written tables so each drip has its own character: some are fat
+      // teardrops, some are skinny stubs, some long ribbons. Nothing is symmetric.
+      // Tweak freely — the only rule is: length and width should vary wildly.
+      type DripSpec = {
+        xPct: number;    // horizontal position as a fraction of pool width
+        width: number;   // base width in viewport pixels at full pour
+        length: number;  // base length in viewport pixels at full pour
+        start: number;   // when in the pour this one really gets going (0..1)
+        asym: number;    // left/right lopsidedness of the tip (-1..1)
+        wobbleHz: number;// personal wobble speed
+        phase: number;   // personal wobble phase
+      };
+      const DRIP_TABLE: DripSpec[] = [
+        { xPct: 0.06, width: 34, length: 42, start: 0.30, asym:  0.35, wobbleHz: 1.1, phase: 0.2 },
+        { xPct: 0.15, width: 52, length: 120, start: 0.12, asym: -0.18, wobbleHz: 0.7, phase: 1.8 },
+        { xPct: 0.24, width: 28, length: 58, start: 0.38, asym:  0.55, wobbleHz: 1.4, phase: 0.6 },
+        { xPct: 0.33, width: 70, length: 170, start: 0.08, asym: -0.25, wobbleHz: 0.55, phase: 3.1 },
+        { xPct: 0.43, width: 22, length: 30, start: 0.46, asym:  0.80, wobbleHz: 1.9, phase: 2.4 },
+        { xPct: 0.52, width: 58, length: 95, start: 0.18, asym:  0.10, wobbleHz: 0.9, phase: 0.9 },
+        { xPct: 0.61, width: 40, length: 220, start: 0.06, asym: -0.60, wobbleHz: 0.65, phase: 2.0 },
+        { xPct: 0.71, width: 26, length: 48, start: 0.42, asym:  0.20, wobbleHz: 1.6, phase: 1.1 },
+        { xPct: 0.80, width: 64, length: 140, start: 0.14, asym: -0.35, wobbleHz: 0.75, phase: 2.7 },
+        { xPct: 0.88, width: 36, length: 72, start: 0.28, asym:  0.45, wobbleHz: 1.25, phase: 1.5 },
+        { xPct: 0.95, width: 48, length: 100, start: 0.20, asym: -0.05, wobbleHz: 0.85, phase: 0.3 },
+      ];
+      // Splash droplets that pop off the pour as it starts flowing.
+      const SPLASH_TABLE = [
+        { xPct: 0.10, size: 10, startY: 0.42, fallY: 0.55, start: 0.16, speed: 1.0, phase: 0.1 },
+        { xPct: 0.28, size: 7,  startY: 0.52, fallY: 0.75, start: 0.22, speed: 0.8, phase: 1.4 },
+        { xPct: 0.48, size: 13, startY: 0.46, fallY: 0.62, start: 0.14, speed: 1.2, phase: 2.2 },
+        { xPct: 0.66, size: 8,  startY: 0.58, fallY: 0.80, start: 0.26, speed: 0.9, phase: 0.6 },
+        { xPct: 0.83, size: 11, startY: 0.50, fallY: 0.70, start: 0.20, speed: 1.05, phase: 3.0 },
+      ];
+
+      function easeInOut(t: number) {
+        return t * t * (3 - 2 * t);
+      }
+      // Smooth 0-1 ramp over a sub-range, clamped.
+      function ramp(t: number, start: number, end: number) {
+        const u = Math.max(0, Math.min(1, (t - start) / Math.max(0.0001, end - start)));
+        return easeInOut(u);
+      }
+
+      // Pour envelope: how tall (bottomY) and where-the-top-is (topY) the pour sits
+      // for a given scroll progress. Three phases: pour-in, hold, drain.
+      function pourEnvelope(p: number, H: number) {
+        let topY: number;
+        let bottomY: number;
+        let globalScale: number;
+        if (p < 0.22) {
+          const u = easeInOut(p / 0.22);
+          topY = 0;
+          bottomY = u * H * 0.80;
+          globalScale = u;
+        } else if (p < 0.55) {
+          const u = (p - 0.22) / 0.33;
+          topY = 0;
+          bottomY = H * 0.80 + u * H * 0.05;
+          globalScale = 1 + u * 0.18;
+        } else {
+          const u = easeInOut((p - 0.55) / 0.45);
+          topY = u * H * 1.25;
+          bottomY = H * 0.85 + u * H * 0.55;
+          globalScale = 1.18 + u * 0.35;
+        }
+        return { topY, bottomY, globalScale };
+      }
+
+      // A layer config warps the shared pour so we can draw it several times in
+      // different colours, each offset to fake depth: the shadow layer is slightly
+      // taller with longer drips and sits a few pixels lower; the highlight layer
+      // is narrower and shorter, sitting on top. Same drip personalities, just
+      // dressed differently — gives the "multicoloured and layered" look.
+      type Layer = {
+        widthScale: number;   // widens or narrows each drip
+        lengthScale: number;  // stretches or squashes each drip
+        yOffset: number;      // vertical pixel offset of the whole pour
+        neckRatio: number;    // stem thickness as fraction of drip width
+        bulbRatio: number;    // bulb width as fraction of drip width
+      };
+      const LAYER_SHADOW: Layer = { widthScale: 1.08, lengthScale: 1.06, yOffset: 10, neckRatio: 0.34, bulbRatio: 0.56 };
+      const LAYER_MAIN: Layer   = { widthScale: 1.00, lengthScale: 1.00, yOffset: 0,  neckRatio: 0.30, bulbRatio: 0.52 };
+      const LAYER_HIGHLIGHT: Layer = { widthScale: 0.55, lengthScale: 0.86, yOffset: -3, neckRatio: 0.22, bulbRatio: 0.44 };
+
+      // Build the pour path at the given scroll progress + time. The top edge is
+      // intentionally wavy, and each drip is a teardrop (narrow tapered neck + round
+      // bulb) rather than a plain cone, matching the reference drip art.
+      function buildPourPath(p: number, W: number, H: number, time: number, layer: Layer) {
+        const env = pourEnvelope(p, H);
+        const topY = env.topY + layer.yOffset;
+        const bottomY = env.bottomY + layer.yOffset;
+        const globalScale = env.globalScale;
+
+        // Top edge: two overlaid sines + time drift so the stream feels like
+        // tumbling liquid, not a straight cut.
+        const topPoints: Array<[number, number]> = [];
+        const steps = 14;
+        for (let i = 0; i <= steps; i++) {
+          const x = -40 + ((W + 80) * i) / steps;
+          const t2 = (x / W) * Math.PI * 2;
+          const wave = Math.sin(t2 * 1.6 + time * 1.2) * 8 + Math.sin(t2 * 3.1 - time * 0.7) * 4;
+          topPoints.push([x, topY + wave]);
+        }
+
+        let d = `M ${topPoints[0][0]} ${topPoints[0][1]} `;
+        for (let i = 1; i < topPoints.length; i++) {
+          const [x, y] = topPoints[i];
+          const [px, py] = topPoints[i - 1];
+          const cx = (px + x) / 2;
+          const cy = (py + y) / 2;
+          d += `Q ${px} ${py}, ${cx} ${cy} `;
+        }
+        // ─── Wavy baseline helpers ──────────────────────────────────────
+        // The bottom isn't a line — it's a lazy undulating curve that swells UP
+        // between drips and sinks DOWN into them. Two overlaid sines (+ time
+        // drift) sample per x. We don't pin the attachments to bottomY; the drips
+        // begin from wherever the wave is, so each teardrop grows naturally out
+        // of a local low spot in the chocolate.
+        const waveY = (x: number) =>
+          bottomY
+          + Math.sin(x * 0.0085 + time * 0.75) * 10
+          + Math.sin(x * 0.023 - time * 0.55) * 5;
+        // The humps — control points for the Q curves. They live ABOVE the
+        // wave by a small amount so each span of chocolate bulges upward like
+        // real liquid being pulled against gravity.
+        const humpY = (x: number) =>
+          bottomY
+          + Math.sin(x * 0.013 + time * 0.65) * 14
+          + Math.sin(x * 0.034 - time * 0.45) * 7
+          - 8; // bias upward
+
+        // Snap from the top-right edge down to the first wavy bottom point.
+        const rightEdgeX = W + 40;
+        let penX = rightEdgeX;
+        let penY = waveY(rightEdgeX);
+        d += `L ${penX} ${penY} `;
+
+        // Compute geometry for every active drip in one pass.
+        type ActiveDrip = ReturnType<typeof dripGeom> & { x: number };
+        function dripGeom(spec: DripSpec, alive: number) {
+          const baseX = -40 + (W + 80) * spec.xPct;
+          const sway = Math.sin(time * spec.wobbleHz + spec.phase) * 3;
+          const x = baseX + sway;
+          const wobbleLen = Math.sin(time * spec.wobbleHz * 0.8 + spec.phase * 1.3) * 5;
+          const dripLen = (spec.length * alive + wobbleLen * alive) * layer.lengthScale;
+          const dripW = spec.width * (0.5 + alive * 0.5) * layer.widthScale;
+          const rightEdge = x + dripW / 2;
+          const leftEdge = x - dripW / 2;
+          const neckW = dripW * layer.neckRatio;
+          const bulbR = Math.min(dripW * layer.bulbRatio * 0.5, dripLen * 0.45);
+          const tipX = x + spec.asym * dripW * 0.3;
+          // Attachment Y where the drip emerges — lives on the wavy baseline.
+          const attachY = waveY(x);
+          const bulbTop = Math.max(attachY + dripLen * 0.25, attachY + dripLen - bulbR * 1.6);
+          const tipY = attachY + dripLen;
+          const neckRightX = tipX + neckW / 2;
+          const neckLeftX = tipX - neckW / 2;
+          return { rightEdge, leftEdge, dripW, dripLen, neckRightX, neckLeftX, bulbR, bulbTop, tipX, tipY, attachY };
+        }
+        const activeDrips: ActiveDrip[] = [];
+        for (const spec of DRIP_TABLE) {
+          const alive = ramp(p, spec.start, spec.start + 0.35) * globalScale;
+          if (alive <= 0.001) continue;
+          const g = dripGeom(spec, alive);
+          activeDrips.push({ x: -40 + (W + 80) * spec.xPct, ...g });
+        }
+        // Right-to-left traversal across the bottom.
+        activeDrips.sort((a, b) => b.x - a.x);
+
+        // Walk from current pen position to (targetX, targetY) along the wavy
+        // baseline using several Q curves; each hop's control point rides the
+        // hump line so the chocolate bulges upward between touchpoints.
+        const walkTo = (targetX: number, targetY: number) => {
+          const startX = penX;
+          const span = targetX - startX;
+          const hops = Math.max(2, Math.ceil(Math.abs(span) / 90));
+          for (let h = 1; h <= hops; h++) {
+            const nextX = startX + (span * h) / hops;
+            // On the last hop ease Y to the exact target so the drip attaches
+            // cleanly to the baseline wave.
+            const nextY = h === hops ? targetY : waveY(nextX);
+            const midX = (penX + nextX) / 2;
+            const cpY = humpY(midX);
+            d += `Q ${midX} ${cpY}, ${nextX} ${nextY} `;
+            penX = nextX;
+            penY = nextY;
+          }
+        };
+
+        // Weave drips into the baseline.
+        for (const drip of activeDrips) {
+          walkTo(drip.rightEdge, drip.attachY);
+
+          const { rightEdge, leftEdge, dripW, neckRightX, neckLeftX, bulbR, bulbTop, tipX, tipY, attachY } = drip;
+          // Stem down the right, tapering inward to the neck.
+          d += `C ${rightEdge - dripW * 0.05} ${attachY + (bulbTop - attachY) * 0.35}, ${neckRightX + dripW * 0.08} ${bulbTop - bulbR * 0.3}, ${neckRightX} ${bulbTop} `;
+          // Bulb right half — flare out and curve around under the tip.
+          d += `C ${neckRightX + bulbR * 0.4} ${bulbTop + bulbR * 0.5}, ${tipX + bulbR} ${tipY - bulbR * 0.35}, ${tipX + bulbR * 0.65} ${tipY} `;
+          // Bulb bottom — round across the tip, right to left.
+          d += `C ${tipX + bulbR * 0.3} ${tipY + bulbR * 0.3}, ${tipX - bulbR * 0.3} ${tipY + bulbR * 0.3}, ${tipX - bulbR * 0.65} ${tipY} `;
+          // Bulb left half — up and inward to the stem.
+          d += `C ${tipX - bulbR} ${tipY - bulbR * 0.35}, ${neckLeftX - bulbR * 0.4} ${bulbTop + bulbR * 0.5}, ${neckLeftX} ${bulbTop} `;
+          // Stem up the left, flaring out to resume the wavy baseline.
+          d += `C ${neckLeftX - dripW * 0.08} ${bulbTop - bulbR * 0.3}, ${leftEdge + dripW * 0.05} ${attachY + (bulbTop - attachY) * 0.35}, ${leftEdge} ${attachY} `;
+          penX = leftEdge;
+          penY = attachY;
+        }
+
+        // Finally walk off the left edge, same wavy baseline.
+        walkTo(-40, waveY(-40));
+        d += `Z`;
+        return { d, topY, bottomY };
+      }
+
+      function buildRibbonPath(topY: number, H: number, W: number, time: number) {
+        const thickness = Math.max(14, H * 0.024);
+        const yTop = topY + Math.max(10, H * 0.014);
+        const yBot = yTop + thickness;
+        let d = `M -40 ${yTop} `;
+        const steps = 10;
+        for (let i = 1; i <= steps; i++) {
+          const x = -40 + ((W + 80) * i) / steps;
+          const y = yTop + Math.sin(i * 0.9 + time * 0.8) * 3;
+          d += `L ${x} ${y} `;
+        }
+        d += `L ${W + 40} ${yBot} `;
+        for (let i = steps; i >= 1; i--) {
+          const x = -40 + ((W + 80) * i) / steps;
+          const y = yBot + Math.sin(i * 1.1 + time * 0.6 + 1) * 3;
+          d += `L ${x} ${y} `;
+        }
+        d += `L -40 ${yBot} Z`;
+        return d;
+      }
+
+      // Splash droplets: free-floating circles that briefly exist during the
+      // pour, bobbing through their own little arc.
+      function updateSplashes(p: number, W: number, H: number, time: number) {
+        if (!splashGroup) return;
+        // Rebuild children for simplicity — there are only a few.
+        let markup = "";
+        for (const s of SPLASH_TABLE) {
+          const life = ramp(p, s.start, s.start + 0.35) - ramp(p, 0.75, 0.95);
+          if (life <= 0.02) continue;
+          const bob = Math.sin(time * s.speed + s.phase) * 8;
+          const x = -40 + (W + 80) * s.xPct + Math.sin(time * 0.7 + s.phase) * 6;
+          const y = H * s.startY + (H * (s.fallY - s.startY)) * (1 - life) + bob;
+          const r = s.size * (0.7 + life * 0.5);
+          markup += `<circle cx="${x}" cy="${y}" r="${r}" opacity="${0.75 * life}"/>`;
+          // Tiny satellite droplet
+          markup += `<circle cx="${x + s.size * 1.2}" cy="${y - s.size * 0.8}" r="${r * 0.4}" opacity="${0.6 * life}"/>`;
+        }
+        splashGroup.innerHTML = markup;
+      }
+
+      let viewportW = window.innerWidth;
+      let viewportH = window.innerHeight;
+      function resize() {
+        viewportW = window.innerWidth;
+        viewportH = window.innerHeight;
+        if (svg) svg.setAttribute("viewBox", `0 0 ${viewportW} ${viewportH}`);
+      }
+      resize();
+
+      // Reduced-motion: draw one static frame near the "held" state across all
+      // three pour layers, hide the cup, leave the title revealed in its
+      // default inline style (which starts hidden — we lift it here).
+      if (reduced.matches) {
+        if (pourPath && shadowPath && ribbonPath) {
+          const t0 = 0;
+          const shadow = buildPourPath(0.4, viewportW, viewportH, t0, LAYER_SHADOW);
+          const main = buildPourPath(0.4, viewportW, viewportH, t0, LAYER_MAIN);
+          shadowPath.setAttribute("d", shadow.d);
+          pourPath.setAttribute("d", main.d);
+          ribbonPath.setAttribute("d", buildRibbonPath(main.topY, viewportH, viewportW, t0));
+        }
+        return;
+      }
+
+      let raf = 0;
+      let running = false;
+
+      function frame() {
+        raf = 0;
+        const time = performance.now() / 1000;
+        const vh = viewportH;
+
+        // ─── Pour ────────────────────────────────────────────────────────
+        if (pour && pourPath && shadowPath && ribbonPath) {
+          const rect = pour.getBoundingClientRect();
+          const scrolled = -rect.top;
+          const range = Math.max(1, rect.height - vh);
+          const p = Math.max(0, Math.min(1, scrolled / range));
+
+          const inView = rect.bottom > -vh && rect.top < vh * 2;
+          if (inView) {
+            // Draw the three colour-layered pours. Shadow first (behind), main,
+            // then the lighter ribbon on top of them.
+            const shadow = buildPourPath(p, viewportW, vh, time, LAYER_SHADOW);
+            const main = buildPourPath(p, viewportW, vh, time, LAYER_MAIN);
+            shadowPath.setAttribute("d", shadow.d);
+            pourPath.setAttribute("d", main.d);
+            ribbonPath.setAttribute("d", buildRibbonPath(main.topY, vh, viewportW, time));
+            updateSplashes(p, viewportW, vh, time);
+
+            // ── Cup choreography ──────────────────────────────────────
+            //  A: cup drops in from above the viewport, upright
+            //  B: cup tips over to ~‑85° and shakes gently (actively pouring)
+            //  C: cup un-tips, rotates BACK to upright, and settles over the
+            //     "Inland" line of the title underneath, like a little mug
+            //     resting on top of the word.
+            if (cupEl) {
+              let yPct: number;   // vertical position as % of the cup's own height
+              let rot: number;    // degrees
+              let scale: number;
+              if (p < 0.10) {
+                // Drop in from above
+                const u = easeInOut(p / 0.10);
+                yPct = -140 + u * 135; // -140% → -5% (top of viewport)
+                rot = -8 + u * 10;
+                scale = 0.95 + u * 0.05;
+              } else if (p < 0.22) {
+                // Tip over, start pouring
+                const u = easeInOut((p - 0.10) / 0.12);
+                yPct = -5 + u * 5;
+                rot = 2 - u * 87; // ends at -85°
+                scale = 1;
+              } else if (p < 0.55) {
+                // Hold the tip, gentle shake — actively pouring.
+                const u = (p - 0.22) / 0.33;
+                const shake = Math.sin(time * 4.5) * 3 + Math.sin(time * 7.3) * 1.5;
+                yPct = 0 + Math.sin(time * 1.9) * 1.5;
+                rot = -85 + shake + u * -3;
+                scale = 1 + Math.sin(time * 2.1) * 0.015;
+              } else if (p < 0.80) {
+                // Un-tip: rotate from -88° back to upright, drift down a little
+                // and start shrinking toward the "shelf" above "Inland".
+                const u = easeInOut((p - 0.55) / 0.25);
+                yPct = 0 + u * 20;        // 0% → 20% (moves down into the title band)
+                rot = -88 + u * 88;       // back to 0°
+                scale = 1 - u * 0.30;     // 1 → 0.70
+              } else {
+                // Settle: tiny idle bob, perched above "Inland".
+                const u = easeInOut((p - 0.80) / 0.20);
+                const bob = Math.sin(time * 1.6) * 1.2;
+                yPct = 20 + u * 5 + bob;  // lands around 25%
+                rot = Math.sin(time * 1.1) * 1.8; // very gentle sway
+                scale = 0.70 - u * 0.05;  // 0.70 → 0.65
+              }
+              cupEl.style.transform = `translate(-50%, ${yPct}%) rotate(${rot}deg) scale(${scale})`;
+            }
+
+            // ── Mascot: arrives with the pool, bobs, exits with the drain ──
+            if (mascotEl) {
+              let ty: number;
+              let op: number;
+              let rot: number;
+              if (p < 0.28) {
+                const u = easeInOut(Math.max(0, (p - 0.14) / 0.14));
+                ty = -vh * 0.3 * (1 - u);
+                op = u;
+                rot = -6 + (1 - u) * -12;
+              } else if (p < 0.6) {
+                ty = Math.sin(time * 1.7 + 0.5) * 6;
+                op = 1;
+                rot = -6 + Math.sin(time * 1.1) * 4;
+              } else {
+                const u = easeInOut((p - 0.6) / 0.4);
+                ty = u * vh * 0.9;
+                op = 1 - u * 0.15;
+                rot = -6 + u * 18;
+              }
+              mascotEl.style.transform = `translate(0, ${ty}px) rotate(${rot}deg)`;
+              mascotEl.style.opacity = String(op);
+            }
+
+            // ── Title revealed under the drain ──
+            underEls.forEach((el) => {
+              const delay = parseFloat(el.dataset.pourUnderDelay ?? "0");
+              const start = 0.6 + delay;
+              const end = 0.9 + delay;
+              const u = ramp(p, start, end);
+              el.style.opacity = String(u);
+              // Base rotate on the title stays; subtract the translate as it settles.
+              const baseRot = el.tagName === "H2" ? -1.5 : 0;
+              el.style.transform = `translateY(${(1 - u) * 20}px) rotate(${baseRot}deg)`;
+            });
+          }
+        }
+
+        // ─── Workshop windows ────────────────────────────────────────────
+        // Writes the full transform (NOT composed with the inline resting pose)
+        // so the scroll motion is clearly visible. Each window gets its own
+        // depth-driven yaw, pitch and translate, plus a time-based idle sway so
+        // the stack keeps breathing even when you stop scrolling.
+        if (workshop && stackItems.length) {
+          const rect = workshop.getBoundingClientRect();
+          const centre = rect.top + rect.height / 2;
+          const t = Math.max(-1, Math.min(1, (centre - vh / 2) / (vh / 2)));
+          const count = stackItems.length;
+          stackItems.forEach((el, i) => {
+            const depth = i - (count - 1) / 2; // -1, 0, 1 for three
+            const idle = Math.sin(time * 0.9 + i * 1.3);
+            const rotY = -t * 32 + depth * 20 + idle * 2;
+            const rotX = t * 16 - 10;
+            const translateY = -t * 42 * depth + idle * 3;
+            const translateZ = (1 - Math.abs(t)) * 60 + depth * -18;
+            const translateX = depth * (t * 24);
+            el.style.transform = `translate3d(${translateX}px, ${translateY}px, ${translateZ}px) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+          });
+        }
+
+        // Keep ticking while the pour is onscreen (drips + splash have their
+        // own time-based motion). Otherwise idle until the next scroll.
+        if (pour) {
+          const r = pour.getBoundingClientRect();
+          if (r.bottom > 0 && r.top < vh) {
+            raf = requestAnimationFrame(frame);
+            running = true;
+            return;
+          }
+        }
+        running = false;
+      }
+
+      function schedule() {
+        if (!running && !raf) raf = requestAnimationFrame(frame);
+      }
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", () => {
+        resize();
+        schedule();
+      });
+      raf = requestAnimationFrame(frame);
+    })();
+  </script>
+</Layout>
