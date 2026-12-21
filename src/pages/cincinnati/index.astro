@@ -27,6 +27,7 @@ import DrawnArrow from "../../components/DrawnArrow.astro";
 import EventMap from "../../components/EventMap.astro";
 import SignupButton from "../../components/SignupButton.astro";
 import { cubic, polyline } from "../../lib/wobble";
+import { resolveSponsors } from "../../lib/sponsors";
 // ▶ TODO (optional): logo.png in this folder is the standard Cocoa logo. Leave it as
 //   it is unless your event has its own version — if it does, overwrite logo.png,
 //   keeping it in your own folder. A transparent PNG, roughly 3:1, looks best.
@@ -146,22 +147,8 @@ const folderImages = import.meta.glob<ImageMetadata>("./**/*.{png,jpg,jpeg,webp,
   import: "default",
 });
 
-// Sponsors with a logo, in the order they're listed. A full https:// URL is shown as it
-// is; anything else must be an image in this folder, or the build stops and says which.
-const sponsors = event.sponsors
-  .filter(({ logo }) => logo?.trim())
-  .map(({ name, logo, alt, url }) => {
-    const path = logo.trim();
-    if (/^https?:\/\//.test(path)) return { name, src: path, alt, url };
-    const key = path.startsWith("./") ? path : `./${path}`;
-    const src = folderImages[key];
-    if (!src) {
-      throw new Error(
-        `Sponsor logo "${logo}" isn't in this event's folder. Put the image next to index.astro and write its path like "./logo-name.png".`,
-      );
-    }
-    return { name, src, alt, url };
-  });
+// Sponsors with a logo, in the order they're listed (see src/lib/sponsors.ts)
+const sponsors = resolveSponsors(event.sponsors, folderImages);
 
 // Fewer sponsors get bigger logos: one stands alone, five or more wrap in smaller rows.
 const sponsorWidth =
