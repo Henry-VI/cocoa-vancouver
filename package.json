@@ -12,7 +12,7 @@
     "preview": "astro preview",
     "start": "node ./dist/server/entry.mjs",
     "astro": "astro",
-    "schema": "node --env-file=.env scripts/airtable-schema.ts"
+    "schema": "node --env-file-if-exists=.env scripts/airtable-schema.ts"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.14",
@@ -23,7 +23,9 @@
   },
   "devDependencies": {
     "@types/leaflet": "^1.9.20",
-    "daisyui": "^5.0.0"
+    "@types/node": "^26.6.12",
+    "daisyui": "^5.0.0",
+    "typescript": "^7.0.2"
   },
   "allowScripts": {
     "esbuild@0.25.12": true,
