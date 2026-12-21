@@ -32,6 +32,10 @@ import { cubic, polyline } from "../../lib/wobble";
 //   keeping it in your own folder. A transparent PNG, roughly 3:1, looks best.
 //   If your logo reads differently, update its alt text where it's used below.
 import logo from "./logo.png";
+import pcbway from "./pcbway.png";
+import fantasy from "./fantasy.png";
+import umc from "./umc.png";
+
 
 // ▶ TODO: replace venue.jpg in this folder with a real photo of your venue (or one
 //   from https://photos.hackclub.com). Keep it in your own folder alongside this file
@@ -79,18 +83,41 @@ const event = {
   // ▶ TODO: your day's schedule. Add or remove rows freely.
   schedule: [
     { time: "8:00 AM", activity: "Doors open, grab a snack and settle in" },
-    { time: "8:30 AM", activity: "Welcome + intro workshop: your first web page" },
+    { time: "8:45 AM", activity: "Welcome + intro workshop: your first web page" },
     { time: "10:00 AM", activity: "Start Building your site! - Brainstorm and meet friends"},
     { time: "12:30 PM", activity: "Lunch (on us!)" },
-    { time: "1:30 PM", activity: "Build time — make it yours, with mentors on hand" },
+    { time: "1:00 PM", activity: "Build time — make it yours, with mentors on hand" },
+    { time: "2:30 PM", activity: "Time for games! (Or keep building if you want)"},
     { time: "4:30 PM", activity: "Show & tell: share what you made" },
     { time: "5:30 PM", activity: "Wrap up, prizes and goodbyes" },
   ],
 
   // ▶ TODO: your organizing team. Replace photos/names/roles. Add as many as you like.
   organizers: [
-    { name: "Paxton",}
-  ],
+    { name: "Krupam", role: "Lead Organizer", website: "https://krupamlab.com" },
+    { name: "Paxton", role: "Organizer", website: "https://pax.9hou.se" },
+    { name: "Blake", role: "Organizer", website: ""},
+    { name: "Ethan", role: "Organizer", website: "https://ethan-sossa.github.io/"},
+    { name: "Hao", role: "Organizer", website: ""},
+    { name: "Niko", role: "Organizer", website: ""},
+    { name: "Jeff", role: "Organizer", website: ""},
+    { name: "Mel", role: "Organizer", website: ""},
+    { name: "Kaylee", role: "Organizer", website: ""},
+    { name: "Lily", role: "Organizer", website: ""}, 
+    ],
+    // ▶ TODO: your sponsors. Put each logo in this folder (a transparent PNG or SVG looks best),
+  //   import it at the top with a "./" path, and add a row here. While this list is empty
+  //   the section shows only the "Wanna sponsor us?" contact.
+
+  sponsors: [
+    { name: "PCBWay", href: "https://pcbway.com", logo: pcbway },
+    { name: "Fantasy Island", href: "https://fantasyislandlbi.com/", logo: fantasy },
+    { name: "Waretown United Methodist Church", href: "https://waretownumc.org/", logo: umc },
+  ] as { name: string; href: string; logo: ImageMetadata }[],
+
+  // Where would-be sponsors get in touch. Shown in the sponsors section.
+sponsorEmail: "manahawkin@cocoa.hackclub.com",
+
   // ▶ TODO (optional): questions specific to YOUR event. General Cocoa questions are
   //   already answered on the main site, which this links to. Answers are trusted HTML,
   //   so you can include <a href="…">links</a>. Remove any you don't need.
@@ -107,6 +134,10 @@ const event = {
     {
       question: "What should I bring?",
       answer: "A laptop, its charger, and yourself. We'll handle the rest.",
+    },
+    {
+      question: "My parents are worried",
+      answer: `That's totally normal. They can find more info at our <a href="https://docs.google.com/document/d/1aOqfLz1AFf7Pib8E171LtqmwHx1OG6onPWzLZttGVlA/edit?usp=sharing", target="_blank",>Parent Guide</a>.`,
     },
     {
       question: "I have another question!",
@@ -330,6 +361,69 @@ const mapArrow = [cubic([6, 6], [10, 90], [180, 130], [292, 48]), polyline([264,
       </ul>
       {/* ▶ Note: times above are a suggested shape — edit `schedule` in the config block. */}
     </section>
+    {/* ───────────────────────── ORGANIZERS ─────────────────────────
+        The `organizers` side by side, wrapping when they run out of room. Each name links to
+        that person's own website, with their role under it. */}
+    <section id="organizers" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <Card class="mx-auto max-w-2xl text-center lg:w-[70%] lg:max-w-none" data-reveal>
+        <h2 class="mb-[0.6em] font-display text-card-title leading-tight">Meet the organizers</h2>
+        <ul class="flex flex-wrap justify-center gap-x-[2.5em] gap-y-[0.8em] text-card-body leading-snug">
+          {
+            event.organizers.map(({ name, role, website }) => (
+              <li>
+                {website ? (
+                  <a href={website} target="_blank" rel="noopener" class="link font-semibold hover:text-pastel-blue-300 focus-visible:text-pastel-blue-300">
+                    {name}
+                  </a>
+                ) : (
+                  <span class="font-semibold">{name}</span>
+                )}
+                <span class="block text-white/85">{role}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </Card>
+    </section>
+        {/* ───────────────────────── SPONSORS ─────────────────────────
+        Each sponsor's logo on a white tile (logos are made for light backgrounds), with its
+        name under it, the whole thing linking to the sponsor's site. */}
+    <section id="sponsors" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <Card class="mx-auto max-w-2xl text-center lg:w-[70%] lg:max-w-none" data-reveal>
+        {
+          event.sponsors.length > 0 && (
+            <>
+            <h2 class="mb-[0.8em] font-display text-card-title leading-tight">Thanks to our sponsors</h2>
+            <ul class="flex flex-wrap justify-center gap-x-[2em] gap-y-[1.2em] text-card-body leading-snug">
+              {event.sponsors.map(({ name, href, logo: sponsorLogo }) => (
+                <li class="w-[clamp(8rem,14cqw,14rem)]">
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener"
+                    class="group flex flex-col items-center gap-[0.5em] font-semibold transition-[color,translate,rotate,scale] duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.02] hover:text-pastel-blue-300 focus-visible:text-pastel-blue-300 focus-visible:outline-none"
+                  >
+                    <span class="relative isolate grid aspect-[3/2] w-full place-items-center p-[1em]">
+                      <Outline fill="fill-white" class="[rx:clamp(0.75rem,1.2cqw,1.5rem)] [stroke-width:clamp(4px,0.4cqw,7px)]" />
+                      <Image src={sponsorLogo} alt="" width={400} class="size-full object-contain" />
+                    </span>
+                    <span class="group-hover:underline group-focus-visible:underline">{name}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            </>
+          )
+        }
+        {/* Always shown, so the section still asks for sponsors before there are any */}
+        <h2 class:list={["font-display text-card-title leading-tight", event.sponsors.length > 0 && "mt-[1.2em]"]}>Wanna sponsor us?</h2>
+        <p class="mt-[0.4em] text-card-body leading-snug">
+          Contact:{" "}
+          <a href={`mailto:${event.sponsorEmail}`} class="link font-semibold hover:text-pastel-blue-300 focus-visible:text-pastel-blue-300">{event.sponsorEmail}</a>
+        </p>
+      </Card>
+    </section>
+
 
     {/* ───────────────────────── PAST EVENTS ─────────────────────────
         The same three past events as the main Cocoa site, in the same card layout. */}
