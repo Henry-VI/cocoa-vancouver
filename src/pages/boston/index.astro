@@ -1,0 +1,835 @@
+---
+/*
+  Cocoa Boston, built from the event page template (src/pages/template).
+
+  Boston in January, done the Cocoa way: the hero's details arrive on a hand-drawn postcard
+  from Cambridge (postmarked with the date, counting down the days), the day's plan reads
+  like a café menu, and the venue card points the way from the Red Line.
+*/
+
+import { Image } from "astro:assets";
+import Layout from "../../layouts/Layout.astro";
+import Card from "../../components/Card.astro";
+import Outline from "../../components/Outline.astro";
+import Footer from "../../components/Footer.astro";
+import SiteBackground from "../../components/SiteBackground.astro";
+import WobblyImage from "../../components/WobblyImage.astro";
+import DrawnArrow from "../../components/DrawnArrow.astro";
+import EventMap from "../../components/EventMap.astro";
+import SignupButton from "../../components/SignupButton.astro";
+import { cubic, polyline, wobblyLine, wobblyOutline } from "../../lib/wobble";
+import logo from "./logo.png";
+import pcbwayLogo from "./pcbway.svg";
+
+// TODO: the template's placeholder photo. Swap in a photo of the NERD Center, or of a past
+// Boston-area Hack Club event, cropped to 4:3 at ~1200px wide.
+import venuePhoto from "./venue.jpg";
+
+import scrapyard from "../../assets/scrapyard.png";
+import daydream from "../../assets/daydream.jpg";
+import campfire from "../../assets/campfire.jpg";
+
+export const prerender = true;
+
+// ───────────────────────────────────────────────────────────────────────────
+//  The event's content; the page reads from it.
+// ───────────────────────────────────────────────────────────────────────────
+const event = {
+  city: "Boston",
+  date: "Jan 16th, 2027",
+  weekday: "Saturday",
+  time: "8:30 AM – 4:30 PM",
+
+  // The same day as YYYY-MM-DD, for the countdown on the postcard. Keep it in step with `date`.
+  day: "2027-01-16",
+
+  venue: {
+    name: "Microsoft NERD Center",
+    address: "1 Memorial Drive, Cambridge, MA 02142",
+    // The address as it fits on the postcard's last line
+    shortAddress: "1 Memorial Dr, Cambridge",
+    mapsUrl:
+      "https://www.google.com/maps/search/?api=1&query=Microsoft+NERD+Center%2C+1+Memorial+Drive%2C+Cambridge%2C+MA+02142",
+    station: "Kendall/MIT",
+  },
+
+  intro:
+    "Spend a wintry Saturday in Boston building your part of the internet. No prior experience is necessary to attend! Just bring a computer, and we'll bring the cocoa..",
+
+  // TODO: a draft of the day around the 8:30–4:30 hours. Swap in the real plan.
+  schedule: [
+    {
+      time: "8:00 AM",
+      title: "Check In",
+      detail: "Check in begins in the lobby of 1 Memorial Drive, Cambridge",
+    },
+    {
+      time: "8:30 AM",
+      title: "Check-in ends",
+      detail: "Check-in closes.",
+    },
+    { time: "8:45 AM", title: "Kickoff", detail: "Welcome to Cocoa Boston!" },
+    {
+      time: "9:30 AM",
+      title: "Workshop I",
+      detail: "How to build a website 101",
+    },
+    {
+      time: "10:30 AM",
+      title: "Building time!",
+      detail: "Go build your website with the aide of the Cocoa orgs!",
+    },
+    { time: "12:00 PM", title: "Lunch", detail: "yummy!" },
+    {
+      time: "1:00 PM",
+      title: "Workshop II",
+      detail: "How to JavaScript",
+    },
+    { time: "4:00 PM", title: "Show & tell", detail: "Share what you made!" },
+    {
+      time: "4:15 PM",
+      title: "Wrap up",
+      detail: "Prizes!!!",
+    },
+  ],
+
+  sponsors: [
+    { name: "PCBWay", href: "https://www.pcbway.com", logo: pcbwayLogo },
+  ],
+
+  faqs: [
+    {
+      question: "Where is Cocoa Boston?",
+      answer:
+        'Cocoa Boston is at the Microsoft NERD Center, 1 Memorial Drive in Cambridge, just across the river from Boston and a short walk from Kendall/MIT on the Red Line. <a href="#details">See the details</a> for directions.',
+    },
+    {
+      question: "How much does it cost?",
+      answer:
+        "Nothing! Cocoa is completely free, with lunch & snacks included.",
+    },
+    {
+      question: "Do I need to know how to code?",
+      answer: "Nope!",
+    },
+    {
+      question: "What should I bring?",
+      answer: "A laptop, its charger, and perhaps a coat?",
+    },
+    {
+      question: "I have another question!",
+      answer:
+        'Email us at <a href="mailto:boston@cocoa.hackclub.com">boston@cocoa.hackclub.com</a>, or ask in #cocoa on the <a href="https://hackclub.com/slack">Hack Club Slack</a>. More answers are on the <a href="https://cocoa.hackclub.com/#faq">main Cocoa FAQ</a>.',
+    },
+  ],
+};
+
+const navLinks = [
+  { label: "About", href: "#about" },
+  { label: "Details", href: "#details" },
+  { label: "Schedule", href: "#schedule" },
+  { label: "FAQ", href: "#faq" },
+];
+
+const pastEvents = [
+  {
+    name: "Scrapyard",
+    href: "https://scrapyard.hackclub.com",
+    text: "Build wacky stuff, get wacky prizes! In-person hackathon in 70+ cities",
+    photo: scrapyard,
+    alt: "Teens laughing around a table of laptops and snacks at Scrapyard Busan",
+  },
+  {
+    name: "Daydream",
+    href: "https://daydream.hackclub.com",
+    text: "Student led game jams in 200 cities globally, from London to NYC to Sydney!",
+    photo: daydream,
+    alt: "A big group of grinning teens squeezed into a selfie, throwing peace signs, at Daydream Columbus",
+  },
+  {
+    name: "Campfire",
+    href: "https://campfire.hackclub.com",
+    text: "Our largest game yet! 10k teens, 1 weekend, making games at the same time!",
+    photo: campfire,
+    alt: "Teens holding up their new tote bags around a busy table of laptops at Campfire Belgrade",
+  },
+];
+
+// Hand-drawn arrow pointing at the past-events heading.
+const eventsArrow = [
+  cubic([315, 50], [260, -5], [60, -10], [30, 170]),
+  polyline([6, 150], [30, 176], [52, 148]),
+];
+
+// The postcard's hand-drawn pieces: the line down its middle, and the wavy cancellation
+// lines trailing from the postmark (a gentle sine, drawn as wobbly lines).
+const postcardDivider = wobblyLine(polyline([4, 4], [4, 296]), 3, 930);
+const wave = (y: number) =>
+  Array.from({ length: 61 }, (_, i): [number, number] => [
+    i * 2,
+    y + Math.sin((i / 60) * Math.PI * 3) * 3,
+  ]);
+const postmarkWaves = [10, 22, 34].map((y, i) =>
+  wobblyLine(wave(y), 2.2, 931 + i),
+);
+
+// A time on the day, like "1:00 PM", as an exact moment in Boston (EST in January), so the
+// schedule can mark what's on now in any browser and time zone.
+const onTheDay = (time: string) => {
+  const [, h, m, half] = time.match(/(\d+):(\d+) (AM|PM)/)!;
+  const hour = (Number(h) % 12) + (half === "PM" ? 12 : 0);
+  return `${event.day}T${String(hour).padStart(2, "0")}:${m}:00-05:00`;
+};
+
+// The postmark's date, from `day`, so it follows if the date changes: "JAN 16" over "2027".
+const theDay = new Date(`${event.day}T12:00:00Z`);
+const postmarkDay = theDay
+  .toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  })
+  .toUpperCase();
+const postmarkYear = theDay.getUTCFullYear();
+
+// A hand-drawn dashed (or, with short dashes, dotted) rule: a row of tiny wobbly lines, each
+// nudged up or down a little so the row looks drawn. It's far longer than any line on the page;
+// the SVG keeps its proportions and crops it to the space it's given (preserveAspectRatio
+// "xMinYMid slice"), so dashes stay the same size at every width.
+const dashedRule = (
+  dash: number,
+  gap: number,
+  strokeWidth: number,
+  seed: number,
+) =>
+  Array.from({ length: Math.floor(1200 / (dash + gap)) }, (_, i) => {
+    const x = 2 + i * (dash + gap);
+    const y = 4 + Math.sin(i * 1.7) * 0.5;
+    return wobblyLine(polyline([x, y], [x + dash, y]), strokeWidth, seed + i);
+  }).join(" ");
+const addressRule = dashedRule(9, 6, 1.8, 1000);
+const menuLeader = dashedRule(1.5, 5.5, 2.4, 2000);
+
+// The MBTA-style "T" roundel's wobbly ring. It's tiny on the page, so it's drawn 100 units wide
+// and scaled down; drawn at its real size, the wobble would swamp it.
+const roundel = wobblyOutline({
+  width: 100,
+  height: 100,
+  radius: 50,
+  strokeWidth: 12,
+  seed: 950,
+});
+
+// Seeds for this page's wobbly frames and lines use the 900 block (and 1000s and 2000s for
+// the dashes of the rules above).
+---
+
+<Layout
+  title={`Cocoa ${event.city}`}
+  description={`Build your first personal website at Cocoa ${event.city}: ${event.weekday}, ${event.date}, at the Microsoft NERD Center in Cambridge.`}
+>
+  <SiteBackground>
+    {/* ───────────────────────── HERO ───────────────────────── */}
+    <div class="mx-auto flex min-h-svh max-w-page flex-col gap-[6vh] px-gutter py-[4vh]">
+      <header class="flex flex-col-reverse items-center gap-[3vh] lg:flex-row lg:items-start lg:justify-between">
+        <h1 class="w-4/5 max-w-sm lg:mt-[5vh] lg:w-[min(calc(31*var(--page-vw)),63vh)] lg:max-w-none">
+          <a href="https://cocoa.hackclub.com">
+            <Image
+              src={logo}
+              alt="Hack Club Cocoa"
+              loading="eager"
+              fetchpriority="high"
+              class="h-auto w-full"
+            />
+          </a>
+        </h1>
+
+        <nav>
+          <ul class="mt-[var(--cloud-nav-offset)] flex flex-wrap justify-center gap-x-[1.25em] gap-y-2 font-display text-nav lg:-mr-[var(--cloud-outset)] lg:w-[var(--cloud-width)]">
+            {navLinks.map(({ label, href }) => (
+              <li>
+                <a
+                  href={href}
+                  class="transition-colors hover:text-chocolate-700"
+                >
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </header>
+
+      <main class="flex flex-1 flex-col items-center gap-[6vh] text-center lg:flex-row lg:justify-between lg:text-left">
+        <section class="flex flex-col items-center gap-[4vh] lg:items-start">
+          <h2 class="max-w-[20ch] font-display text-hero leading-tight text-balance">
+            Build your first personal website in {event.city}!
+          </h2>
+
+          <p class="flex flex-wrap items-center justify-center gap-x-[0.75em] gap-y-1 text-hero-sub font-medium text-chocolate-500 lg:justify-start">
+            <span>{event.date}</span>
+            <svg
+              viewBox="0 0 24 24"
+              class="size-[1em]"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 2C12 8 16 12 22 12C16 12 12 16 12 22C12 16 8 12 2 12C8 12 12 8 12 2Z" />
+            </svg>
+            <span>{event.city}</span>
+          </p>
+
+          <SignupButton
+            label="Sign up for free!"
+            class="text-cta font-semibold"
+          />
+        </section>
+
+        {/* A postcard from Cambridge: a note on the left, and on the right a stamp, a postmark
+            with the date, and the details written on the address lines. Tilted slightly, like
+            it's been propped up on a shelf. */}
+        <article
+          class="relative isolate w-full max-w-lg shrink-0 -rotate-[1.5deg] px-[1.6em] py-[1.4em] text-left text-[clamp(0.9375rem,min(calc(1.2*var(--page-vw)),2.4vh),1.375rem)] text-chocolate-700 lg:w-[min(calc(43*var(--page-vw)),86vh)] lg:max-w-none"
+          aria-label={`Cocoa ${event.city}: ${event.weekday}, ${event.date}, ${event.time}, at the ${event.venue.name}`}
+        >
+          <Outline
+            fill="fill-pastel-yellow-300"
+            class="[rx:1.1em] [stroke-width:clamp(5px,0.4em,9px)]"
+          />
+
+          <div class="grid gap-[1.2em] sm:grid-cols-[1fr_auto_1fr] sm:gap-[1.4em]">
+            {/* The note */}
+            <div class="flex flex-col">
+              <p class="font-display leading-[1.05]">
+                <span class="block text-[1.35em]">Greetings from</span>
+                <span class="block text-[2.6em]">Boston!</span>
+              </p>
+              <p class="mt-[0.8em] leading-snug text-chocolate-500">
+                Come build your very first website with us. Bring a laptop,
+                we'll bring the cocoa.
+              </p>
+
+              {/* The date until the script below swaps in the days left */}
+              <p
+                class="mt-[1em] self-start rounded-full bg-white px-[0.8em] py-[0.15em] font-semibold sm:mt-auto"
+                data-countdown={event.day}
+              >
+                See you {event.date}!
+              </p>
+              <p class="mt-[0.7em] -rotate-[3deg] font-display text-[1.15em]">
+                <span aria-hidden="true">♡</span> Cocoa {event.city}
+              </p>
+            </div>
+
+            <svg
+              viewBox="0 0 8 300"
+              preserveAspectRatio="none"
+              class="hidden h-full w-[0.4em] text-chocolate-700/50 sm:block"
+              aria-hidden="true"
+            >
+              <path d={postcardDivider} fill="currentColor" />
+            </svg>
+
+            {/* Stamp, postmark and the details */}
+            <div class="flex flex-col">
+              <div
+                class="relative mb-[0.8em] flex h-[5.4em] justify-end"
+                aria-hidden="true"
+              >
+                {/* Postmark: two rings with the place and date, and wavy lines trailing off it */}
+                <svg
+                  viewBox="0 0 100 100"
+                  class="absolute top-[0.4em] right-[4.3em] z-10 size-[4.6em] -rotate-12 text-chocolate-500/80"
+                >
+                  <defs>
+                    <path id="postmark-arc" d="M18 50 A32 32 0 0 1 82 50" />
+                  </defs>
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="46"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3"
+                  />
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="30"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                  <text class="fill-current font-sans text-[11px] font-semibold tracking-[0.12em]">
+                    <textPath
+                      href="#postmark-arc"
+                      startOffset="50%"
+                      text-anchor="middle"
+                    >
+                      CAMBRIDGE MA
+                    </textPath>
+                  </text>
+                  <text
+                    x="50"
+                    y="57"
+                    text-anchor="middle"
+                    class="fill-current font-sans text-[15px] font-bold"
+                  >
+                    {postmarkDay}
+                  </text>
+                  <text
+                    x="50"
+                    y="72"
+                    text-anchor="middle"
+                    class="fill-current font-sans text-[10px] font-semibold"
+                  >
+                    {postmarkYear}
+                  </text>
+                </svg>
+                <svg
+                  viewBox="-2 0 124 44"
+                  class="absolute top-[1.7em] right-[8.4em] w-[5em] -rotate-12 text-chocolate-500/70"
+                >
+                  {postmarkWaves.map((d) => (
+                    <path d={d} fill="currentColor" />
+                  ))}
+                </svg>
+
+                {/* Stamp: a mug of cocoa, steaming */}
+                <span class="relative isolate grid aspect-[4/5] h-full rotate-3 place-items-center">
+                  <Outline
+                    fill="fill-pastel-pink-300"
+                    class="[rx:0.35em] [stroke-width:0.2em]"
+                  />
+                  <svg
+                    viewBox="0 0 48 48"
+                    class="w-[62%] text-chocolate-700"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M17 4c-2 3 2 5 0 8M24 3c-2 3 2 5 0 8M31 4c-2 3 2 5 0 8" />
+                    <path
+                      d="M9 18h28v12a10 10 0 0 1-10 10h-8A10 10 0 0 1 9 30Z"
+                      class="fill-white"
+                    />
+                    <path d="M37 21h3a5 5 0 0 1 0 10h-3" />
+                  </svg>
+                </span>
+              </div>
+
+              {/* The details, on the address lines */}
+              <ul class="flex flex-col font-medium leading-snug">
+                {[
+                  `${event.weekday}, ${event.date}`,
+                  event.time,
+                  event.venue.name,
+                  event.venue.shortAddress,
+                ].map((line) => (
+                  <li class="pt-[0.35em]">
+                    {line}
+                    <svg
+                      viewBox="0 0 1200 8"
+                      preserveAspectRatio="xMinYMid slice"
+                      class="mt-[0.15em] block h-[0.4em] w-full text-chocolate-700/35"
+                      aria-hidden="true"
+                    >
+                      <path d={addressRule} fill="currentColor" />
+                    </svg>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </article>
+      </main>
+    </div>
+
+    {/* ───────────────────────── ABOUT ───────────────────────── */}
+    <section
+      id="about"
+      class="@container mx-auto max-w-page px-gutter py-[6vh]"
+    >
+      <div class="mx-auto flex max-w-2xl flex-col items-center gap-[6vh] lg:max-w-none lg:flex-row lg:items-center lg:justify-between lg:gap-[4cqw]">
+        <div class="flex w-full flex-col gap-[6vh] lg:w-[54%] lg:gap-[5cqw]">
+          <Card data-reveal>
+            <h2 class="mb-[0.75em] font-display text-card-title leading-tight">
+              What's Cocoa?
+            </h2>
+            <p class="text-card-body leading-snug">
+              Cocoa is a free, beginner-friendly website jam by Hack Club. In
+              one cosy day you'll build and publish your very own personal
+              website, your customisable corner of the internet, with workshops,
+              mentors, snacks and new friends.
+            </p>
+          </Card>
+
+          <Card data-reveal>
+            <h2 class="mb-[0.75em] font-display text-card-title leading-tight">
+              Cocoa {event.city}
+            </h2>
+            <p class="text-card-body leading-snug">{event.intro}</p>
+          </Card>
+        </div>
+
+        <WobblyImage
+          src={venuePhoto}
+          alt="Two teens leaning over a laptop together at a busy table of snacks and drinks, with more people working in the bright room behind them"
+          frameWidth={400}
+          radius={30}
+          strokeWidth={6}
+          seed={920}
+          class="w-full max-w-md lg:w-[39%] lg:max-w-none photo-tilt-right"
+          data-reveal
+        />
+      </div>
+    </section>
+
+    {/* ───────────────────── DETAILS (when & where) ─────────────────────
+        The when, where and cost cards beside the map of every Cocoa event. */}
+    <section
+      id="details"
+      class="@container mx-auto max-w-page px-gutter py-[6vh]"
+    >
+      <div class="mx-auto grid max-w-2xl grid-cols-1 items-center gap-[4vh] lg:max-w-none lg:w-[88%] lg:grid-cols-[1fr_minmax(0,0.85fr)] lg:gap-[5cqw]">
+        <div class="flex flex-col gap-[4vh] lg:gap-[2.5cqw]">
+          <Card data-reveal>
+            <h3 class="mb-[0.4em] font-display text-card-title leading-tight">
+              When
+            </h3>
+            <p class="text-card-body leading-snug">
+              {event.weekday}, {event.date}
+            </p>
+            <p class="mt-[0.2em] text-card-body leading-snug text-white/85">
+              {event.time}
+            </p>
+          </Card>
+
+          <Card data-reveal>
+            <h3 class="mb-[0.4em] font-display text-card-title leading-tight">
+              Where
+            </h3>
+            <p class="text-card-body leading-snug">{event.venue.name}</p>
+            <p class="mt-[0.2em] text-card-body leading-snug text-white/85">
+              {event.venue.address}
+            </p>
+            {/* An MBTA-style "T" roundel and a Red Line pill: how most people will get there */}
+            <p class="mt-[0.7em] flex flex-wrap items-center gap-[0.45em] text-card-body leading-snug text-white/85">
+              <span
+                class="relative isolate grid size-[1.5em] shrink-0 place-items-center text-[0.85em] font-bold text-chocolate-700"
+                aria-hidden="true"
+              >
+                <svg
+                  viewBox="0 0 100 100"
+                  class="absolute inset-0 -z-10 size-full overflow-visible"
+                >
+                  <path d={roundel.outer} class="fill-chocolate-700" />
+                  <path d={roundel.inner} class="fill-white" />
+                </svg>
+                T
+              </span>
+              <span class="rounded-full bg-pastel-pink-300 px-[0.6em] text-[0.85em] font-semibold text-chocolate-700">
+                Red Line
+              </span>
+              <span>to {event.venue.station}, then a short walk</span>
+            </p>
+            <a
+              href={event.venue.mapsUrl}
+              target="_blank"
+              rel="noopener"
+              class="link mt-[0.7em] inline-block text-card-body font-semibold text-white hover:text-pastel-blue-300 focus-visible:text-pastel-blue-300"
+            >
+              Get directions →
+            </a>
+          </Card>
+
+          <Card data-reveal>
+            <h3 class="mb-[0.4em] font-display text-card-title leading-tight">
+              Cost
+            </h3>
+            <p class="text-card-body leading-snug">
+              Free! Breakfast, lunch, snacks and good vibes included.
+            </p>
+          </Card>
+        </div>
+
+        <figure
+          id="map"
+          class="mx-auto w-full max-w-md lg:max-w-none"
+          data-reveal
+        >
+          <EventMap class="w-full" />
+        </figure>
+      </div>
+    </section>
+
+    {/* ───────────────────────── SCHEDULE ─────────────────────────
+        The day as a café menu: each item, a dotted leader, and its time. On the day itself,
+        the script below marks the item that's on now. */}
+    <section
+      id="schedule"
+      class="@container mx-auto max-w-page px-gutter py-[6vh]"
+    >
+      <Card
+        class="mx-auto w-full max-w-2xl text-center lg:w-[46%] lg:max-w-none"
+        data-reveal
+      >
+        <h2 class="font-display text-card-heading leading-tight">
+          The plan for the day
+        </h2>
+        <p class="mt-[0.3em] text-card-body leading-snug text-white/85">
+          Served {event.weekday}, {event.date}
+        </p>
+      </Card>
+
+      <Card
+        class="mx-auto mt-[6vh] max-w-2xl lg:mt-[4cqw] lg:w-[62%] lg:max-w-none"
+        data-reveal
+      >
+        <ol
+          class="flex flex-col gap-[0.2em] text-card-body"
+          data-closes={onTheDay("4:30 PM")}
+        >
+          {event.schedule.map(({ time, title, detail }) => (
+            <li
+              class="group rounded-[0.7em] px-[0.8em] py-[0.55em] transition-colors data-now:bg-white/15"
+              data-starts={onTheDay(time)}
+            >
+              <p class="flex items-baseline gap-[0.5em]">
+                <span class="font-semibold">{title}</span>
+                <span class="hidden rounded-full bg-pastel-yellow-300 px-[0.5em] text-[0.75em] font-semibold text-chocolate-700 group-data-now:inline">
+                  on now
+                </span>
+                <svg
+                  viewBox="0 0 1200 8"
+                  preserveAspectRatio="xMinYMid slice"
+                  class="h-[0.35em] min-w-[1em] flex-1 text-white/55"
+                  aria-hidden="true"
+                >
+                  <path d={menuLeader} fill="currentColor" />
+                </svg>
+                <span class="font-display whitespace-nowrap">{time}</span>
+              </p>
+              <p class="leading-snug text-white/80">{detail}</p>
+            </li>
+          ))}
+        </ol>
+      </Card>
+    </section>
+
+    {/* ───────────────────────── SPONSORS ─────────────────────────
+        Each logo on a white tile (logos are made for light backgrounds), linking to the
+        sponsor's site. */}
+    <section
+      id="sponsors"
+      class="@container mx-auto max-w-page px-gutter py-[6vh]"
+    >
+      <Card
+        class="mx-auto max-w-2xl text-center lg:w-[46%] lg:max-w-none"
+        data-reveal
+      >
+        <h2 class="mb-[0.8em] font-display text-card-heading leading-tight">
+          {event.sponsors.length === 1
+            ? "Thanks to our sponsor!"
+            : "Thanks to our sponsors!"}
+        </h2>
+        <ul class="flex flex-wrap justify-center gap-[1.2em]">
+          {event.sponsors.map(({ name, href, logo: sponsorLogo }) => (
+            <li class="w-[clamp(12rem,22cqw,22rem)]">
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener"
+                class="block rounded-[clamp(0.75rem,1.2cqw,1.5rem)] transition-[rotate,scale] duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.02] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-300"
+              >
+                <span class="relative isolate grid aspect-[5/2] w-full place-items-center px-[1.4em] py-[1em]">
+                  <Outline
+                    fill="fill-white"
+                    class="[rx:clamp(0.75rem,1.2cqw,1.5rem)] [stroke-width:clamp(4px,0.4cqw,7px)]"
+                  />
+                  <Image
+                    src={sponsorLogo}
+                    alt={name}
+                    width={480}
+                    class="size-full object-contain"
+                  />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Card>
+    </section>
+
+    {/* ───────────────────────── PAST EVENTS ───────────────────────── */}
+    <section
+      id="past-events"
+      class="@container mx-auto max-w-page px-gutter py-[6vh]"
+    >
+      <div class="mx-auto flex max-w-2xl items-start justify-end lg:max-w-none">
+        <DrawnArrow
+          lines={eventsArrow}
+          strokeWidth={6}
+          seed={940}
+          width={320}
+          height={190}
+          class="mt-[3cqw] mr-[3cqw] hidden w-[18%] text-chocolate-700 lg:block"
+        />
+
+        <Card class="w-full lg:w-[64%]" data-reveal>
+          <h2 class="font-display text-card-heading leading-snug">
+            Hack Club has helped teens organize hundreds of events globally!
+            Check out some past events
+          </h2>
+        </Card>
+      </div>
+
+      <ul class="mx-auto mt-[6vh] grid max-w-md grid-cols-1 gap-[4vh] md:max-w-none md:grid-cols-3 md:gap-[3.5cqw] lg:mt-[4cqw] lg:w-[88%]">
+        {pastEvents.map(({ name, href, text, photo, alt }, i) => (
+          <li data-reveal>
+            <a
+              href={href}
+              class="block h-full rounded-[clamp(1rem,1.7cqw,2rem)] transition-transform duration-300 ease-bounce hover:-rotate-[0.5deg] hover:scale-[1.01] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pastel-blue-500"
+            >
+              <Card class="flex h-full flex-col items-center gap-[0.9em] text-center text-card-body">
+                <h3 class="font-display text-card-heading leading-tight">
+                  {name}
+                </h3>
+                <WobblyImage
+                  src={photo}
+                  alt={alt}
+                  frameWidth={374}
+                  radius={30}
+                  strokeWidth={6}
+                  seed={945 + i}
+                  class="w-[85%]"
+                />
+                <p class="leading-snug">{text}</p>
+              </Card>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    {/* ───────────────────────── FAQ ───────────────────────── */}
+    <section id="faq" class="@container mx-auto max-w-page px-gutter py-[6vh]">
+      <Card
+        class="mx-auto w-full max-w-2xl text-center lg:w-[40%] lg:max-w-none"
+        data-reveal
+      >
+        <h2 class="font-display text-card-heading leading-tight">Questions?</h2>
+      </Card>
+
+      <div class="mx-auto mt-[6vh] flex max-w-2xl flex-col gap-[clamp(1rem,2cqw,2rem)] lg:mt-[5cqw] lg:w-[70%] lg:max-w-none">
+        {event.faqs.map(({ question, answer }) => (
+          <div class="relative isolate text-card-body text-white" data-reveal>
+            <Outline class="[rx:clamp(1rem,1.5cqw,1.75rem)] [stroke-width:clamp(5px,0.4cqw,8px)]" />
+            <details
+              name="faq"
+              class="group collapse rounded-[clamp(1rem,1.5cqw,1.75rem)]"
+            >
+              <summary class="collapse-title flex list-none items-center justify-between gap-[1em] px-[clamp(1rem,1.6cqw,2rem)] py-[clamp(0.75rem,1.5cqw,1.75rem)] leading-snug focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+                <span class="font-semibold">{question}</span>
+                <svg
+                  viewBox="0 0 24 24"
+                  class="size-[1em] shrink-0 transition-transform duration-300 ease-bounce group-open:rotate-180"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 5H21L12 20Z" />
+                </svg>
+              </summary>
+              <p
+                class="collapse-content motion-safe:group-open:animate-answer-in px-[clamp(1rem,1.6cqw,2rem)] pb-[clamp(0.75rem,1.5cqw,1.75rem)] leading-snug [&_a]:link [&_a:hover]:text-pastel-blue-300"
+                set:html={answer}
+              />
+            </details>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    {/* ───────────────────────── SIGN-UP CTA ───────────────────────── */}
+    <section
+      id="signup"
+      class="@container mx-auto max-w-page px-gutter py-[6vh]"
+    >
+      <Card
+        class="mx-auto flex max-w-2xl flex-col items-center gap-[1em] text-center lg:max-w-3xl"
+        data-reveal
+      >
+        <h2 class="font-display text-card-heading leading-tight">
+          Ready to build your corner of the internet?
+        </h2>
+        <p class="text-card-body leading-snug">
+          See you in Kendall Square on {event.weekday}, {event.date}. It's free,
+          it's warm inside, and all are welcome!
+        </p>
+        <SignupButton
+          label={`Sign up for Cocoa ${event.city}!`}
+          class="mt-[0.5em] text-cta font-semibold"
+        />
+      </Card>
+    </section>
+  </SiteBackground>
+
+  <script>
+    // Days left on the postcard, in whole calendar days in Boston, whatever the visitor's own
+    // time zone, then a thank-you once the day has passed.
+    const countdown = document.querySelector<HTMLElement>("[data-countdown]");
+    if (countdown) {
+      const today = new Date().toLocaleDateString("en-CA", {
+        timeZone: "America/New_York",
+      });
+      const days = Math.round(
+        (Date.parse(countdown.dataset.countdown!) - Date.parse(today)) /
+          86_400_000,
+      );
+      if (days > 1) countdown.textContent = `${days} days to go!`;
+      else if (days === 1) countdown.textContent = "See you tomorrow!";
+      else if (days === 0) countdown.textContent = "It's today!";
+      else if (days < 0) countdown.textContent = "Thanks for coming!";
+    }
+
+    // On the day, mark the schedule item that's on now: the last one that has started, until
+    // the doors close at 4:30. Only ticks until then; afterwards there's nothing to mark.
+    const schedule = document.querySelector<HTMLElement>("[data-closes]");
+    if (schedule) {
+      const items = [
+        ...schedule.querySelectorAll<HTMLElement>("[data-starts]"),
+      ];
+      const closes = Date.parse(schedule.dataset.closes!);
+      const markNow = () => {
+        const now = Date.now();
+        items.forEach((item) => item.removeAttribute("data-now"));
+        if (now < closes)
+          items
+            .findLast((item) => Date.parse(item.dataset.starts!) <= now)
+            ?.setAttribute("data-now", "");
+        else clearInterval(ticker);
+      };
+      const ticker = setInterval(markNow, 60_000);
+      markNow();
+    }
+  </script>
+
+  <Footer />
+</Layout>
+
+{/* Only this page: nav links glide to their section instead of jumping */}
+<style is:global>
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+</style>
