@@ -13,6 +13,10 @@ const { class: className } = Astro.props;
   Each hand-drawn frame is drawn by the script below: the map is clipped to the frame's inner
   edge, and the frame sits on top of it.
 */}
+{/* Starts the pins request while the page is still loading, instead of after Leaflet and the
+    script below have downloaded and run, which cost two extra round trips. The script's own
+    `fetch` picks up this response; `crossorigin` makes the two requests match */}
+<link rel="preload" href="/api/map-pins.json" as="fetch" crossorigin="anonymous" />
 <div data-event-map class:list={["relative isolate aspect-3/2 text-chocolate-700", className]}>
   <div data-map-frame class="absolute inset-0">
     <div data-map class="absolute inset-0 overflow-hidden rounded-[28px] bg-pastel-blue-300"></div>
